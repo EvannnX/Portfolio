@@ -24,7 +24,7 @@
       --muted: #c8ced4;
       --brand: #fff;
       --hairline: rgba(255, 255, 255, .08);
-      --maxw: 1320px;
+      --maxw: max(1320px, min(1760px, 92vw));
       --g: 16px;
       --header-blur: 8px;
     }
@@ -248,6 +248,18 @@
       z-index: 2;
       color: #fff;
       text-shadow: 0 2px 16px rgba(0, 0, 0, .65)
+    }
+
+    /* Publication venue of a published project, top left of its card. */
+    .card .venue {
+      position: absolute;
+      left: 16px;
+      top: 14px;
+      z-index: 2;
+      color: #fff;
+      font-size: .85rem;
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, .7), 0 2px 16px rgba(0, 0, 0, .65)
     }
 
     .meta .org {
@@ -623,50 +635,57 @@
   <div id="cardsSource" hidden>
     <!-- 顺序即展示顺序；两张一行，左右各占一半 -->
     <a class="card" data-tags="hci research ux" href="Echoes.html">
-      <video style="object-position:left center" autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/Echoes/web/hero.jpg"><source src="assets/images/projects/Echoes/web/hero.mp4" type="video/mp4"></video>
-      <div class="meta"><span class="org">UbiComp / ISWC 2026</span>
+      <img src="assets/images/projects/Echoes/web/cover.jpg" alt="AR glasses overlaying a 1920s photograph and a caption on the Shanghai Chamber of Commerce Building on the Bund" style="object-position:center 60%;filter:brightness(.8)">
+      <span class="venue">UbiComp / ISWC 2026</span>
+      <div class="meta"><span class="org">AR glasses docent</span>
         <h3>ECHOES: AR Heritage Docent</h3>
       </div>
     </a>
     <a class="card" data-tags="hci research proto" href="VoiceGuard.html">
       <img src="assets/images/projects/VoiceGuard/web/hero.jpg" alt="VoiceGuard arm grasping a mug" loading="lazy" style="object-position:center 40%">
-      <div class="meta"><span class="org">Assistive robotics, NYU Shanghai and Carleton</span>
+      <div class="meta"><span class="org">Assistive robotic arm</span>
         <h3>VoiceGuard</h3>
       </div>
     </a>
     <a class="card" data-tags="hci research ux visual" href="Youshen.html">
-      <video autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/Youshen/youshen-loop-poster.jpg"><source src="assets/images/projects/Youshen/youshen-loop.mp4" type="video/mp4"></video>
-      <div class="meta"><span class="org">Digital archive and interactive installation</span>
+      <video autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/Youshen/web/fpv.jpg"><source src="assets/images/projects/Youshen/web/fpv.mp4" type="video/mp4"></video>
+      <div class="meta"><span class="org">Web archive and VR</span>
         <h3>Yóushén: Living Deities</h3>
+      </div>
+    </a>
+    <a class="card" data-tags="hci proto visual" href="FeLT.html">
+      <video autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/FeLT/web/loop.jpg"><source src="assets/images/projects/FeLT/web/loop.mp4" type="video/mp4" /></video>
+      <div class="meta"><span class="org">Ferrofluid display</span>
+        <h3>FeLT</h3>
       </div>
     </a>
     <a class="card video-robotic" data-tags="hci robotics visual" href="robotic-arms-art.html">
       <video autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/robotic-arms-art/signal%202.jpg"><source src="assets/images/projects/robotic-arms-art/signals-of-the-void.mp4" type="video/mp4"></video>
-      <div class="meta"><span class="org">Interactive Media Arts with Franka Robotics</span>
+      <div class="meta"><span class="org">Robotic arm studies</span>
         <h3>Robotic Arms in Art</h3>
       </div>
     </a>
     <a class="card" data-tags="hci light visual" href="Pulse.html">
       <video autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/Pulse/web/still-1.jpg"><source src="assets/images/projects/Pulse/web/pulse-loop.mp4" type="video/mp4"></video>
-      <div class="meta"><span class="org">Light installation, NYU Shanghai</span>
+      <div class="meta"><span class="org">Light performance</span>
         <h3>Pulse: Refracted Light Score</h3>
       </div>
     </a>
     <a class="card" data-tags="hci proto" href="interactive-ai-powered-robot.html">
       <video autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/interactive-ai-powered-robot/ima-bot-blue.jpg"><source src="assets/images/projects/interactive-ai-powered-robot/ai-robot.hero.mp4" type="video/mp4"></video>
-      <div class="meta"><span class="org">Interactive Media Arts, NYU Shanghai</span>
+      <div class="meta"><span class="org">Voice-interactive robot</span>
         <h3>Interactive AI-Powered Robot</h3>
       </div>
     </a>
     <a class="card" data-tags="hci proto visual" href="Spiral-Genesis.html">
       <img src="assets/images/projects/Spiral-Genesis/web/dsc04515.jpg" alt="Spiral Genesis kinetic sculpture" loading="lazy">
-      <div class="meta"><span class="org">Interactive Media Arts, NYU Shanghai</span>
+      <div class="meta"><span class="org">Kinetic sculpture</span>
         <h3>Spiral Genesis</h3>
       </div>
     </a>
     <a class="card" data-tags="hci proto" href="2024-2025-VEX-High-Stakes.html">
       <img src="assets/images/projects/2024-2025-VEX-High-Stakes/web/img_9334.jpg" alt="VEX High Stakes robot" loading="lazy">
-      <div class="meta"><span class="org">NYU Shanghai Robotics Club</span>
+      <div class="meta"><span class="org">Robotics competition</span>
         <h3>2024-2025 VEX High Stakes</h3>
       </div>
     </a>
@@ -739,7 +758,7 @@
         const row = document.createElement('div');
         row.className = `row ${r.type}` + (r.wide ? ' ' + r.wide : '');
         // 可按节奏给每行不同高度
-        row.style.setProperty('--row-h', 'clamp(300px, 32vw, 480px)');
+        row.style.setProperty('--row-h', 'clamp(300px, 32vw, 680px)');
         r.cards.forEach(c => row.appendChild(c));
         grid.appendChild(row);
       });

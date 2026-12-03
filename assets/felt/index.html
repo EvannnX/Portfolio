@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<title>FeLT assembly</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root {
+  --bg: #f2f3f1; --fg: #16181b; --muted: #7b8087; --line: rgba(22, 24, 27, 0.14);
+  --panel: rgba(255, 255, 255, 0.72); --active: #16181b; --on-active: #f2f3f1;
+  --font: "Space Grotesk", -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #08090a; --fg: #eceef0; --muted: #868b92; --line: rgba(236, 238, 240, 0.16);
+    --panel: rgba(22, 24, 27, 0.72); --active: #eceef0; --on-active: #08090a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #08090a; --fg: #eceef0; --muted: #868b92; --line: rgba(236, 238, 240, 0.16);
+  --panel: rgba(22, 24, 27, 0.72); --active: #eceef0; --on-active: #08090a; color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); overflow: hidden; }
+#stage { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+#stage:active { cursor: grabbing; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+#status { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; letter-spacing: 0.04em; pointer-events: none; text-align: center; padding-inline: 24px; }
+#bar {
+  position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding-block: 0 calc(20px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  pointer-events: none;
+}
+#bar > * { pointer-events: auto; }
+.row { display: flex; align-items: center; gap: 12px; width: min(420px, 100%); height: 36px; justify-content: center; }
+.row > input[type="range"] { flex: 1; min-width: 0; }
+.count { font-size: 13px; font-variant-numeric: tabular-nums; letter-spacing: 0.06em; min-width: 12em; text-align: center; white-space: nowrap; }
+.count span { color: var(--muted); margin-left: 0.8em; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.icon { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); flex: none; }
+.icon:hover { border-color: var(--fg); }
+.icon svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.icon svg .solid { fill: currentColor; stroke: none; }
+.modes { display: flex; padding: 3px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.modes button { padding: 8px 18px; border-radius: 999px; font-size: 13px; letter-spacing: 0.04em; color: var(--muted); white-space: nowrap; }
+.modes button:hover { color: var(--fg); }
+.modes button[aria-pressed="true"] { background: var(--active); color: var(--on-active); }
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 24px; background: transparent; cursor: pointer; margin: 0; }
+input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--muted); }
+input[type="range"]::-moz-range-track { height: 1px; background: var(--muted); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--fg); margin-top: -6px; }
+input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: var(--fg); }
+@media (max-width: 420px) { .modes button { padding: 8px 13px; } }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root[data-theme="dark"] { --bg: #0b0e11; --font: Inter, -apple-system, "Segoe UI", sans-serif; }
+.modes { border: 0; background: none; padding: 0; gap: 22px; border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.modes button { padding: 4px 0; border-radius: 0; color: var(--muted); border-bottom: 1px solid transparent; }
+.modes button[aria-pressed="true"] { background: none; color: var(--fg); border-bottom-color: var(--fg); }
+.still #bar { display: none !important; }
+.demo #stage { pointer-events: none; cursor: default; }
+</style>
+
+<div id="stage" aria-label="FeLT 3D model. Drag to rotate, click then scroll to zoom"></div>
+<div id="status">Loading model</div>
+
+<div id="bar" hidden>
+  <div class="row" id="row-assemble">
+    <button class="icon" id="play" aria-label="Pause"></button>
+    <input type="range" id="scrub" min="0" max="12" step="0.001" value="0" aria-label="Assembly progress">
+  </div>
+  <div class="row" id="row-steps" hidden>
+    <button class="icon" id="prev" aria-label="Previous step"><svg viewBox="0 0 14 14"><path d="M9 2 4 7l5 5"/></svg></button>
+    <div class="count" id="count" aria-live="polite"></div>
+    <button class="icon" id="next" aria-label="Next step"><svg viewBox="0 0 14 14"><path d="m5 2 5 5-5 5"/></svg></button>
+  </div>
+  <div class="row" id="row-explode" hidden>
+    <input type="range" id="spread" min="0" max="1" step="0.001" value="1" aria-label="Explode distance">
+  </div>
+  <div class="modes" role="group" aria-label="View mode">
+    <button data-mode="assemble" aria-pressed="true">Assembly</button>
+    <button data-mode="steps" aria-pressed="false">Steps</button>
+    <button data-mode="explode" aria-pressed="false">Exploded</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  'use strict';
+  const MODULE_PACE = 2.0, PLACE_PACE = 2.6, WIRE_PACE = 1.8, SHELL_PACE = 1.6;
+  const STEPS = [
+    { name: 'Module row 1', row: 0, pace: MODULE_PACE },
+    { name: 'Module row 2', row: 1, pace: MODULE_PACE },
+    { name: 'Module row 3', row: 2, pace: MODULE_PACE },
+    { name: 'Connecting strips', parts: ['connecting_strips'] },
+    { name: 'Base plate', parts: ['base_plate'] },
+    { name: 'Side posts and risers', parts: ['side_posts_risers'] },
+    { name: 'Array goes in', place: true, pace: PLACE_PACE },
+    { name: 'Power supply', parts: ['power_parts'] },
+    { name: 'Power wiring', parts: ['mains_wiring', 'row_power_wiring'], pace: WIRE_PACE },
+    { name: 'Control box and signal cables', parts: ['control_box', 'control_wiring', 'i2c_cables'], pace: WIRE_PACE },
+    { name: 'Glass tank', parts: ['glass_tank', 'top_clips'] },
+    { name: 'Enclosure', parts: ['enclosure_printed', 'enclosure_printed_2', 'enclosure_printed_3', 'enclosure_printed_5', 'enclosure_printed_4', 'enclosure_printed_6'], pace: SHELL_PACE },
+    { name: 'Brine and ferrofluid', parts: ['liquid'] },
+    { name: 'Fluid takes shape', parts: ['fluid'], grow: true },
+  ];
+  const PLACE_STEP = STEPS.findIndex((s) => s.place);
+  const STAGED = /^(mod_|magnets_|connecting_strips$)/;
+  const STAGE_Y = -0.46, STAGE_LIFT = 0.40;
+  const STAGE_CENTER_Z = 0.16;
+  const STAGE_RADIUS = 0.22, STAGE_CENTER_Y = -0.2;
+  const CONTROL_BOX_AT = [0.1, 0.165, 0.015];
+  const UP = [0, 0, 0.24], BACK = [0, 0.3, 0], FRONT = [0, -0.3, 0];
+  const MOTION = {
+    base_plate: { from: [0, 0, -0.16], explode: [0, 0, -0.12] },
+    side_posts_risers: { from: UP, explode: [0, 0, 0] },
+    mod_cover: { from: UP, explode: [0, 0, 0], at: 0.0, span: 0.2 },
+    magnets: { from: [0, -0.18, 0], explode: [0, -0.12, 0], at: 0.1, span: 0.2 },
+    mod_screws: { from: [0, 0, 0], explode: [0, 0.07, 0], at: 0.24, span: 0.4, screw: { axis: 'thin', out: [0, 1, 0] } },
+    mod_frame: { from: [0, -0.26, 0], explode: [0, -0.24, 0], at: 0.3, span: 0.22 },
+    mod_tray: { from: [0, 0.24, 0], explode: [0, 0.15, 0], at: 0.62, span: 0.18 },
+    mod_boards: { from: [0, 0.34, 0], explode: [0, 0.28, 0], at: 0.7, span: 0.18 },
+    mod_wires: { from: [0, 0, 0], explode: [0, 0.28, 0], at: 0.82, span: 0.18, wire: 'front' },
+    connecting_strips: { from: BACK, explode: [0, 0, 0] },
+    power_parts: { from: BACK, explode: [0, 0.58, 0] },
+    mains_wiring: { from: [0, 0, 0], explode: [0, 0.58, 0], wire: 'back' },
+    row_power_wiring: { from: [0, 0, 0], explode: [0, 0.41, 0], wire: 'back' },
+    control_box: { from: [0, 0, 0.14], explode: [0, 0.58, 0] },
+    control_wiring: { from: [0, 0, 0], explode: [0, 0.58, 0], wire: CONTROL_BOX_AT },
+
+    i2c_cables: { from: [0, 0, 0], explode: [0, 0.41, 0], wire: CONTROL_BOX_AT },
+    glass_tank: { from: UP, explode: [0, -0.42, 0] },
+    top_clips: { from: UP, explode: [0, -0.42, 0.06] },
+    liquid: { from: [0, 0, 0], explode: [0, -0.42, 0] },
+    fluid: { from: [0, 0, 0], explode: [0, -0.42, 0], grow: true },
+    enclosure_printed: { from: UP, explode: [0, 0, 0.36] },
+    enclosure_printed_2: { from: BACK, explode: [0, 0.78, 0] },
+    enclosure_printed_3: { from: BACK, explode: [0, 0.78, 0] },
+    enclosure_printed_4: { from: UP, explode: [0, 0, 0.48] },
+    enclosure_printed_5: { from: FRONT, explode: [0, -0.62, 0] },
+    enclosure_printed_6: { from: [0, 0, 0], explode: [0, 0, 0], hideWhenExploded: true, screw: { axis: 'long' } },
+  };
+  const SCREW_FAR = 0.05, SCREW_THREAD = 0.008;
+  const SCREW_TURNS = 2.5, SCREW_APPROACH = 0.4;
+  const SCREW_SAME = 0.003;
+  const SCREW_STAGGER = 0.6;
+  const WIRE_MIN_LENGTH = 0.03, FITTING_AT = 0.97;
+  const PRINTED = /^(enclosure_printed(_[2-5])?|side_posts_risers|connecting_strips|top_clips|mod_cover|mod_frame|mod_tray)$/;
+  const GRAIN_FINE = 1500, GRAIN_COARSE = 260;
+  const GRAIN_ROUGH = { plastic: 0.22, metal: 0.16 }, GRAIN_ALBEDO = 0.07;
+  const LAYER_HEIGHT = 0.0004, LAYER_ALBEDO = 0.05, LAYER_ROUGH = 0.08;
+  const ENTER = 0.6;
+  const STEP_SECONDS = 1.25;
+    const BLOB_RADIUS = 0.0078, BLOB_FLATTEN = 0.4;
+  const HANDOFF_SECONDS = 0.125;
+  const DROP_STAGGER = 0.5;
+  const MERGE_TICKS = 14;
+  const MERGE_EDGE_AT = 0.55;
+  const BLOB_GONE_AT = 0.6;
+  const PICKUP_SIZE = 0.35;
+  const HOLD_SECONDS = 2.6;
+  const TWEEN_RATE = 5.5;
+  const FOV = 26, RADIUS_ASSEMBLED = 0.43, RADIUS_EXPLODED = 0.92;
+  const CENTER_ASSEMBLED = [0.275, 0.102, 0.17], CENTER_EXPLODED = [0.275, 0.18, 0.33];
+  const ZOOM_MIN = 0.35, ZOOM_MAX = 2.2;
+  const LOOK = {
+    plastic: { roughness: 0.62, metalness: 0.0 },
+    metal: { roughness: 0.38, metalness: 1.0 },
+    fluid: { roughness: 0.12, metalness: 0.7, envMapIntensity: 1.6 },
+    glass: { roughness: 0.04, metalness: 0.0, opacity: 0.13, color: 0xd9eef2, envMapIntensity: 1.4 },
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage'), status = $('status'), bar = $('bar');
+  const query = new URLSearchParams(location.search), isStill = query.has('still'), isDemo = query.has('demo');
+  if (isStill || isDemo) document.documentElement.classList.add('still');
+  if (isDemo) document.documentElement.classList.add('demo');
+  const reduceMotion = isStill || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N = STEPS.length;
+  const state = { mode: 'assemble', t: reduceMotion ? N : 0, e: 0, tTarget: N, eTarget: 0, playing: !reduceMotion, hold: 0, step: N, spread: 1 };
+  const view = { theta: 0.72, phi: 1.22, zoom: 1, thetaTo: 0.72, phiTo: 1.22, zoomTo: 1 };
+  let renderer, scene, camera, items = [], dirty = true, growPace = 4;
+
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+  const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  const fail = (msg) => { status.hidden = false; status.textContent = msg; };
+
+  async function loadModel() {
+    const [metaRes, binRes] = await Promise.all([fetch('felt.json'), fetch('felt.b64.txt')]);
+    if (!metaRes.ok || !binRes.ok) throw new Error('The model files could not be fetched');
+    const meta = await metaRes.json();
+    if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot unpack the model. Please try a newer one');
+    const text = atob((await binRes.text()).trim()), packed = new Uint8Array(text.length);
+    for (let i = 0; i < text.length; i++) packed[i] = text.charCodeAt(i);
+    const buf = await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    if (buf.byteLength !== meta.bytes) throw new Error('The model file is incomplete');
+    return { meta, buf };
+  }
+
+  const SRGB_TO_LINEAR = Float32Array.from({ length: 256 }, (_, i) => { const c = i / 255; return c < 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); });
+  function makeGeometry(buf, c) {
+    const g = new THREE.BufferGeometry();
+    const srgb = new Uint8Array(buf, c.color, c.vertices * 3);
+    g.setAttribute('position', new THREE.BufferAttribute(new Int16Array(buf.slice(c.position, c.position + c.vertices * 6)), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(buf.slice(c.normal, c.normal + c.vertices * 3)), 3, true));
+    g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(srgb, (v) => SRGB_TO_LINEAR[v]), 3));
+    g.setAttribute('aRough', new THREE.BufferAttribute(new Uint8Array(buf.slice(c.rough, c.rough + c.vertices)), 1, true));
+    g.setIndex(new THREE.BufferAttribute(new Uint32Array(buf.slice(c.index, c.index + c.indices * 4)), 1));
+    return g;
+  }
+  function weldGraph(geometry) {
+    const pos = geometry.attributes.position.array, index = geometry.index.array, n = pos.length / 3;
+    const seen = new Map(), id = new Int32Array(n), rep = []; let count = 0;
+    for (let i = 0; i < n; i++) {
+      const key = (pos[3 * i] + 32768) + (pos[3 * i + 1] + 32768) * 65536 + (pos[3 * i + 2] + 32768) * 4294967296;
+      let w = seen.get(key);
+      if (w === undefined) { w = count++; seen.set(key, w); rep.push(i); }
+      id[i] = w;
+    }
+    const start = new Int32Array(count + 1);
+    for (let i = 0; i < index.length; i++) start[id[index[i]] + 1] += 2;
+    for (let i = 0; i < count; i++) start[i + 1] += start[i];
+    const fill = start.slice(0, count), adj = new Int32Array(start[count]);
+    for (let i = 0; i < index.length; i += 3) for (let e = 0; e < 3; e++) {
+      const a = id[index[i + e]];
+      adj[fill[a]++] = id[index[i + (e + 1) % 3]]; adj[fill[a]++] = id[index[i + (e + 2) % 3]];
+    }
+    const dist = new Int32Array(count).fill(-1), queue = new Int32Array(count);
+    const bfs = (src) => {
+      let head = 0, tail = 0; dist[src] = 0; queue[tail++] = src;
+      while (head < tail) { const a = queue[head++]; for (let k = start[a]; k < start[a + 1]; k++) { const b = adj[k]; if (dist[b] < 0) { dist[b] = dist[a] + 1; queue[tail++] = b; } } }
+      return queue.slice(0, tail);
+    };
+    const blocks = [];
+    for (let w = 0; w < count; w++) if (dist[w] < 0) blocks.push(bfs(w));
+    const box = (block) => {
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (const w of block) for (let a = 0; a < 3; a++) { const v = pos[3 * rep[w] + a]; lo[a] = Math.min(lo[a], v); hi[a] = Math.max(hi[a], v); }
+      return { lo, hi };
+    };
+    return { pos, n, id, rep, dist, bfs, blocks, box };
+  }
+  function addWireAttributes(chunks, startAt, scale, origin) {
+    const sign = startAt === 'front' ? -1 : 1;
+    for (const { geometry } of chunks) {
+      const g = weldGraph(geometry), value = new Float32Array(g.dist.length);
+      for (const block of g.blocks) {
+        const { lo, hi } = g.box(block), length = Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) * scale;
+        if (length < WIRE_MIN_LENGTH) { for (const w of block) value[w] = FITTING_AT; continue; }
+        const sweep = (src) => { for (const w of block) g.dist[w] = -1; const order = g.bfs(src); return order[order.length - 1]; };
+        const a = sweep(block[0]), b = sweep(a);
+        const score = (w) => (Array.isArray(startAt) ? -Math.hypot(...startAt.map((v, k) => g.pos[3 * g.rep[w] + k] * scale + origin[k] - v)) : g.pos[3 * g.rep[w] + 1] * sign);
+        const from = score(a) >= score(b) ? a : b, far = sweep(from);
+        const reach = Math.max(1, g.dist[far]);
+        for (const w of block) value[w] = (g.dist[w] / reach) * FITTING_AT;
+      }
+      const along = new Float32Array(g.n);
+      for (let i = 0; i < g.n; i++) along[i] = value[g.id[i]];
+      geometry.setAttribute('aAlong', new THREE.BufferAttribute(along, 1));
+    }
+  }
+  function addScrewAttributes(chunks, cfg, scale) {
+    const all = new THREE.Box3();
+    for (const { geometry } of chunks) { geometry.computeBoundingBox(); all.union(geometry.boundingBox); }
+    const middle = all.getCenter(new THREE.Vector3()).toArray(), keys = new Map(), todo = [];
+    for (const { geometry } of chunks) {
+      const g = weldGraph(geometry), pivot = new Float32Array(g.n * 3), axis = new Float32Array(g.n * 3), keyOf = new Array(g.dist.length);
+      const label = new Int32Array(g.dist.length), info = [];
+      g.blocks.forEach((block, bi) => {
+        const { lo, hi } = g.box(block), size = [0, 1, 2].map((a) => hi[a] - lo[a]), centre = [0, 1, 2].map((a) => (lo[a] + hi[a]) / 2);
+        const want = cfg.axis === 'thin' ? Math.min(...size) : Math.max(...size), ai = cfg.out ? cfg.out.findIndex((v) => v !== 0) : size.indexOf(want);
+        const dir = cfg.out ? cfg.out[ai] : (centre[ai] >= middle[ai] ? 1 : -1);
+        const key = [ai, dir, ...centre.map((v, a) => (a === ai ? 0 : Math.round((v * scale) / SCREW_SAME)))].join(',');
+        keys.set(key, centre.map((v, a) => (a === ai ? 0 : v)).concat(ai * 2 + dir));
+        info.push({ centre, ai, dir, key });
+        for (const w of block) label[w] = bi;
+      });
+      for (let i = 0; i < g.n; i++) {
+        const b = info[label[g.id[i]]];
+        pivot.set(b.centre, 3 * i); axis[3 * i + b.ai] = b.dir; keyOf[i] = b.key;
+      }
+      geometry.setAttribute('aPivot', new THREE.BufferAttribute(pivot, 3));
+      geometry.setAttribute('aAxis', new THREE.BufferAttribute(axis, 3));
+      todo.push({ geometry, keyOf, n: g.n });
+    }
+    const ranked = [...keys.entries()].sort((p, q) => p[1][3] - q[1][3] || q[1][2] - p[1][2] || q[1][1] - p[1][1] || p[1][0] - q[1][0]).map((e) => e[0]);
+    const rank = new Map(ranked.map((k, i) => [k, i / Math.max(1, ranked.length - 1)]));
+    for (const { geometry, keyOf, n } of todo) {
+      const order = new Float32Array(n);
+      for (let i = 0; i < n; i++) order[i] = rank.get(keyOf[i]);
+      geometry.setAttribute('aOrder', new THREE.BufferAttribute(order, 1));
+    }
+  }
+  function patchScrew(mat, scale) {
+    const u = { uP: { value: 1 }, uFar: { value: SCREW_FAR / scale }, uThread: { value: SCREW_THREAD / scale } };
+    const f = (v) => v.toFixed(4);
+    const below = mat.onBeforeCompile;
+    mat.onBeforeCompile = (s) => {
+      below(s); Object.assign(s.uniforms, u);
+      s.vertexShader = s.vertexShader
+        .replace('#include <common>', `#include <common>
+          attribute vec3 aPivot; attribute vec3 aAxis; attribute float aOrder; uniform float uP; uniform float uFar; uniform float uThread; varying float vShow; float sAngle; float sQ; float sDrive;
+          vec3 sTurn(vec3 v) { return v * cos(sAngle) + cross(aAxis, v) * sin(sAngle) + aAxis * dot(aAxis, v) * (1.0 - cos(sAngle)); }`)
+        .replace('#include <beginnormal_vertex>', `sQ = clamp(uP * (1.0 + ${f(SCREW_STAGGER)}) - aOrder * ${f(SCREW_STAGGER)}, 0.0, 1.0);
+          sDrive = clamp((sQ - ${f(SCREW_APPROACH)}) / (1.0 - ${f(SCREW_APPROACH)}), 0.0, 1.0);
+          sAngle = (1.0 - sDrive) * ${f(SCREW_TURNS * 2 * Math.PI)}; vShow = sQ;
+          #include <beginnormal_vertex>
+          objectNormal = sTurn(objectNormal);`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          transformed = aPivot + sTurn(transformed - aPivot) + aAxis * ((1.0 - smoothstep(0.0, ${f(SCREW_APPROACH)}, sQ)) * uFar + (1.0 - sDrive) * uThread);`);
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vShow;')
+        .replace('#include <clipping_planes_fragment>', 'if (vShow <= 0.0) discard;\n#include <clipping_planes_fragment>');
+    };
+    return (p) => { u.uP.value = p; };
+  }
+  function patchWire(mat) {
+    const u = { uReveal: { value: 2 } };
+    const below = mat.onBeforeCompile;
+    mat.onBeforeCompile = (s) => {
+      below(s); Object.assign(s.uniforms, u);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aAlong; varying float vAlong;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlong = aAlong;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAlong; uniform float uReveal;')
+        .replace('#include <clipping_planes_fragment>', 'if (vAlong > uReveal) discard;\n#include <clipping_planes_fragment>');
+    };
+    return (p) => { u.uReveal.value = p >= 1 ? 2 : easeInOut(p); };
+  }
+  function surfaceDetail(mat, kind, printed, scale) {
+    const u = { uUnit: { value: scale }, uGrain: { value: GRAIN_ROUGH[kind] }, uLayer: { value: printed ? 1 : 0 } };
+    const f = (v) => v.toFixed(2);
+    mat.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, u);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRough; varying float vRough; varying vec3 vObj; uniform float uUnit;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRough = aRough; vObj = position * uUnit;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+          varying float vRough; varying vec3 vObj; uniform float uGrain; uniform float uLayer; float sG; float sLine;
+          float sHash(vec3 p) { p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+          float sNoise(vec3 x) { vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(mix(sHash(i), sHash(i + vec3(1, 0, 0)), f.x), mix(sHash(i + vec3(0, 1, 0)), sHash(i + vec3(1, 1, 0)), f.x), f.y),
+                       mix(mix(sHash(i + vec3(0, 0, 1)), sHash(i + vec3(1, 0, 1)), f.x), mix(sHash(i + vec3(0, 1, 1)), sHash(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+          float sFade(vec3 p) { return clamp(1.0 - length(fwidth(p)) * 0.7, 0.0, 1.0); }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          vec3 sFine = vObj * ${f(GRAIN_FINE)}; vec3 sCoarse = vObj * ${f(GRAIN_COARSE)};
+          sG = 0.6 * (sNoise(sFine) - 0.5) * sFade(sFine) + 0.4 * (sNoise(sCoarse) - 0.5) * sFade(sCoarse);
+          float sZ = vObj.z * ${f((2 * Math.PI) / LAYER_HEIGHT)};
+          sLine = sin(sZ) * clamp(1.0 - fwidth(sZ) * 0.6, 0.0, 1.0) * uLayer;
+          diffuseColor.rgb *= 1.0 + sG * ${f(GRAIN_ALBEDO)} + sLine * ${f(LAYER_ALBEDO)};`)
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+          roughnessFactor = clamp(vRough + sG * uGrain + sLine * ${f(LAYER_ROUGH)}, 0.04, 1.0);`);
+    };
+  }
+  function makeMaterial(kind, env, detail) {
+    const look = LOOK[kind], glass = kind === 'glass';
+    const m = new THREE.MeshStandardMaterial({
+      vertexColors: !glass, color: look.color || 0xffffff, roughness: look.roughness, metalness: look.metalness,
+      envMap: env, envMapIntensity: look.envMapIntensity || 1, side: THREE.DoubleSide,
+    });
+    m.userData = { glass, opacity: look.opacity || 1 };
+    if (detail && (kind === 'plastic' || kind === 'metal')) surfaceDetail(m, kind, detail.printed && kind === 'plastic', detail.scale);
+    return m;
+  }
+  function planGrowth(grid) {
+    const { nx, nz, on } = grid, isOn = (c, r) => c >= 0 && c < nx && r >= 0 && r < nz && on[r][c] === 1;
+    const targets = [];
+    for (let r = nz - 1; r >= 0; r--) for (let c = 0; c < nx; c++) if (isOn(c, r)) targets.push({ col: c, row: r });
+    const columnFree = new Map();
+    const drops = targets.map((t, i) => {
+      const start = Math.max(columnFree.get(t.col) || 0, i * DROP_STAGGER), end = start + 1 + t.row;
+      columnFree.set(t.col, end);
+      return { col: t.col, row: t.row, start, end };
+    });
+    const arrived = Math.max(1, ...drops.map((d) => d.end));
+    return { drops, arrived, total: arrived + MERGE_TICKS, isOn };
+  }
+  function addGrowth(mat, meta, group, env) {
+    const grid = meta.grid, part = meta.parts.fluid, plan = planGrowth(grid);
+    const q = (v, axis) => (v - meta.origin[axis]) / meta.scale - 32767;
+    const bytes = new Uint8Array(grid.nx * grid.nz * 4);
+    for (let r = 0; r < grid.nz; r++) for (let c = 0; c < grid.nx; c++) { const i = (r * grid.nx + c) * 4; bytes[i] = plan.isOn(c, r) ? 255 : 0; bytes[i + 3] = 255; }
+    const cells = new THREE.DataTexture(bytes, grid.nx, grid.nz, THREE.RGBAFormat); cells.magFilter = cells.minFilter = THREE.NearestFilter; cells.needsUpdate = true;
+    const uniforms = { uMerge: { value: 1 }, uBackY: { value: q(part.max[1], 1) }, uCells: { value: cells },
+      uGrid: { value: new THREE.Vector4(q(grid.x0, 0), q(grid.z0, 2), grid.pitch / meta.scale, 0) }, uCount: { value: new THREE.Vector2(grid.nx, grid.nz) } };
+    const lookup = 'texture2D(uCells, (floor(vCell) + 0.5) / uCount).r';
+    const head = 'uniform float uMerge;\nuniform float uBackY;\nuniform vec4 uGrid;\nuniform vec2 uCount;\nuniform sampler2D uCells;\nvarying vec2 vCell;\n';
+    mat.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, uniforms);
+      shader.vertexShader = head + shader.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n  vCell = (vec2(position.x, position.z) - uGrid.xy) / uGrid.z + 0.5;\n' +
+        '  float swell = ' + lookup + ' > 0.5 ? smoothstep(0.0, 1.0, uMerge) : smoothstep(' + MERGE_EDGE_AT.toFixed(2) + ', 1.0, uMerge);\n' +
+        '  transformed.y = uBackY + (transformed.y - uBackY) * swell;');
+      shader.fragmentShader = head + shader.fragmentShader.replace('#include <clipping_planes_fragment>',
+        '#include <clipping_planes_fragment>\n  if (uMerge <= 0.0) discard;\n' +
+        '  if (' + lookup + ' > 0.5) { if (length(fract(vCell) - 0.5) > mix(' + (BLOB_RADIUS / grid.pitch).toFixed(3) + ', 0.64, smoothstep(0.0, ' + MERGE_EDGE_AT.toFixed(2) + ', uMerge))) discard; }\n' +
+        '  else if (uMerge < ' + MERGE_EDGE_AT.toFixed(2) + ') discard;');
+    };
+    const blobMaterial = new THREE.MeshStandardMaterial({ color: 0x050506, roughness: LOOK.fluid.roughness, metalness: LOOK.fluid.metalness, envMap: env, envMapIntensity: LOOK.fluid.envMapIntensity });
+    const blobGeometry = new THREE.SphereGeometry(BLOB_RADIUS, 20, 14);
+    const blobs = plan.drops.map((drop) => {
+      const mesh = new THREE.Mesh(blobGeometry, blobMaterial);
+      mesh.position.set(grid.x0 + drop.col * grid.pitch, part.max[1] - BLOB_RADIUS * BLOB_FLATTEN, grid.z0); group.add(mesh);
+      return { mesh, drop };
+    });
+    growPace = (plan.total * HANDOFF_SECONDS) / STEP_SECONDS;
+    return {
+      update(p) {
+        const now = p * plan.total, merge = clamp((now - plan.arrived) / MERGE_TICKS, 0, 1);
+        uniforms.uMerge.value = p >= 1 ? 1 : merge;
+        for (const { mesh, drop } of blobs) {
+          mesh.visible = p > 0 && now >= drop.start && merge < BLOB_GONE_AT;
+          if (!mesh.visible) continue;
+          const pickup = clamp(now - drop.start, 0, 1), climbed = clamp(now - drop.start - 1, 0, drop.row), hop = Math.min(Math.floor(climbed), Math.max(0, drop.row - 1)), f = climbed - hop;
+          const top = hop + easeInOut(clamp(f * 2, 0, 1)), bottom = hop + easeInOut(clamp(f * 2 - 1, 0, 1));
+          const size = (PICKUP_SIZE + (1 - PICKUP_SIZE) * easeOut(pickup)) * (1 - 0.5 * merge / BLOB_GONE_AT);
+          mesh.position.z = grid.z0 + ((top + bottom) / 2) * grid.pitch;
+          mesh.scale.set(size, BLOB_FLATTEN * size, size + ((top - bottom) * grid.pitch) / (2 * BLOB_RADIUS));
+        }
+      },
+    };
+  }
+
+  function buildScene({ meta, buf }) {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.setClearColor(0x000000, 0);
+    stage.appendChild(renderer.domElement);
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 30);
+    const env = makeEnvironment();
+    scene.add(new THREE.HemisphereLight(0xdfe8f5, 0x3a3d42, 0.55));
+    const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(1.2, 2.2, 2.4); scene.add(key);
+    for (const x of [-2.4, 2.4]) { const rim = new THREE.DirectionalLight(0xcfe2ff, 0.9); rim.position.set(x, 1.3, -1.8); scene.add(rim); }
+
+    const world = new THREE.Group(); world.rotation.x = -Math.PI / 2; scene.add(world);
+    const origin = meta.origin.map((v) => v + 32767 * meta.scale);
+    const geometries = {};
+    for (const [name, part] of Object.entries(meta.parts)) geometries[name] = part.chunks.map((c) => ({ kind: c.material, geometry: makeGeometry(buf, c) }));
+
+    for (const [name, chunks] of Object.entries(geometries)) {
+      const motion = MOTION[name] || {};
+      if (motion.screw) addScrewAttributes(chunks, motion.screw, meta.scale);
+      if (motion.wire) addWireAttributes(chunks, motion.wire, meta.scale, origin);
+    }
+
+    function addItem(name, motionKey, step, delay, base) {
+      if (!geometries[name]) return;
+      const motion = MOTION[motionKey] || { from: UP, explode: [0, 0, 0] };
+      const group = new THREE.Group(), mats = [], fx = []; let grow = null;
+      for (const { kind, geometry } of geometries[name]) {
+        const mat = makeMaterial(kind, env, { printed: PRINTED.test(name), scale: meta.scale }); mats.push(mat);
+        if (motion.grow) grow = addGrowth(mat, meta, group, env);
+        if (motion.screw) fx.push(patchScrew(mat, meta.scale));
+        if (motion.wire) fx.push(patchWire(mat));
+        const mesh = new THREE.Mesh(geometry, mat);
+        mesh.position.fromArray(origin); mesh.scale.setScalar(meta.scale); mesh.renderOrder = kind === 'glass' ? 2 : 0;
+        group.add(mesh);
+      }
+      world.add(group);
+      items.push({ group, mats, step, delay: delay + (motion.at || 0), span: motion.span || ENTER, base, from: motion.from, explode: motion.explode, hideWhenExploded: Boolean(motion.hideWhenExploded), grow, fx, staged: STAGED.test(name) });
+    }
+    STEPS.forEach((s, step) => {
+      if (s.place) return;
+      if (s.parts) { s.parts.forEach((name, i) => addItem(name, name, step, (i * (1 - ENTER)) / Math.max(1, s.parts.length - 1 || 1), [0, 0, 0])); return; }
+      const mods = meta.modules.filter((m) => m.row === s.row).sort((a, b) => a.offset[0] - b.offset[0]);
+      for (const m of mods) for (const name of ['mod_cover', 'mod_screws', 'mod_frame', 'mod_tray', 'mod_boards', 'mod_wires']) addItem(name, name, step, 0, m.offset);
+      addItem('magnets_r' + s.row, 'magnets', step, 0, [0, 0, 0]);
+    });
+  }
+
+  function makeEnvironment() {
+    const room = new THREE.Scene();
+    room.add(new THREE.Mesh(new THREE.SphereGeometry(10, 24, 12), new THREE.MeshBasicMaterial({ color: 0x33373d, side: THREE.BackSide })));
+    const panel = (w, h, pos, v) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v * 1.04), side: THREE.DoubleSide })); m.position.set(...pos); m.lookAt(0, 0, 0); room.add(m); };
+    panel(8, 5, [0, 8, 2], 3.2); panel(4, 6, [7, 2, 4], 2.2); panel(4, 6, [-7, 2, -3], 1.8); panel(6, 3, [0, 1, -8], 1.4); panel(10, 10, [0, -8, 0], 0.25);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const tex = pmrem.fromScene(room, 0.03).texture; pmrem.dispose();
+    return tex;
+  }
+
+  function stageOffset(t) {
+    const p = clamp(t - PLACE_STEP, 0, 1);
+    const lift = easeInOut(clamp(p / 0.3, 0, 1)) - easeInOut(clamp((p - 0.6) / 0.4, 0, 1));
+    const away = 1 - easeInOut(clamp((p - 0.3) / 0.3, 0, 1));
+    return { y: STAGE_Y * away, z: STAGE_LIFT * lift, away, lift };
+  }
+  function applyState() {
+    const spread = easeInOut(clamp(state.e, 0, 1)), staging = stageOffset(state.t);
+    for (const it of items) {
+      const span = it.grow ? 1 : it.span;
+      const p = clamp((state.t - it.step - it.delay) / span, 0, 1), k = 1 - easeOut(p);
+      const alpha = (it.grow || it.fx.length ? Number(p > 0) : clamp(p * 3, 0, 1)) * (it.hideWhenExploded ? clamp(1 - state.e * 4, 0, 1) : 1);
+      if (it.grow) it.grow.update(p);
+      for (const f of it.fx) f(p);
+      it.group.visible = alpha > 0;
+      it.group.position.set(it.base[0] + it.from[0] * k + it.explode[0] * spread, it.base[1] + it.from[1] * k + it.explode[1] * spread, it.base[2] + it.from[2] * k + it.explode[2] * spread);
+      if (it.staged) { it.group.position.y += staging.y; it.group.position.z += staging.z; }
+      for (const m of it.mats) {
+        const see = m.userData.glass || alpha < 1;
+        if (m.transparent !== see) { m.transparent = see; m.needsUpdate = true; }
+        m.opacity = m.userData.opacity * alpha; m.depthWrite = !m.userData.glass;
+      }
+    }
+  }
+
+  function placeCamera() {
+    const spread = easeInOut(clamp(state.e, 0, 1)), mix = (a, b) => a + (b - a) * spread;
+    const w = stage.clientWidth, h = stage.clientHeight - 110;
+    const half = THREE.MathUtils.degToRad(FOV / 2), halfH = Math.atan(Math.tan(half) * (w / Math.max(1, stage.clientHeight)));
+    const usable = Math.max(0.3, h / Math.max(1, stage.clientHeight));
+    const staging = stageOffset(state.t), away = Math.max(staging.away, staging.lift) * (1 - spread), high = staging.lift * (1 - spread);
+    const dist = (mix(RADIUS_ASSEMBLED, RADIUS_EXPLODED) + STAGE_RADIUS * away) / Math.sin(Math.min(half * usable, halfH)) * view.zoom;
+    const cx = mix(CENTER_ASSEMBLED[0], CENTER_EXPLODED[0]), cy = mix(CENTER_ASSEMBLED[1], CENTER_EXPLODED[1]) + STAGE_CENTER_Y * away, cz = mix(CENTER_ASSEMBLED[2], CENTER_EXPLODED[2]) + STAGE_CENTER_Z * high;
+    const target = new THREE.Vector3(cx, cz, -cy);                    // Blender (x, y, z) → three (x, z, -y)
+    camera.position.set(target.x + dist * Math.sin(view.phi) * Math.sin(view.theta), target.y + dist * Math.cos(view.phi), target.z + dist * Math.sin(view.phi) * Math.cos(view.theta));
+    camera.lookAt(target);
+    camera.setViewOffset(w, stage.clientHeight, 0, 55, w, stage.clientHeight);
+    camera.updateProjectionMatrix();
+  }
+
+  function resize() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; dirty = true;
+  }
+
+  const paceAt = (t) => { const step = STEPS[Math.min(N - 1, Math.floor(t))]; return step.grow ? growPace : step.pace || 1; };
+  const DEMO_HOLD = 2.6, DEMO_REST = 0.9, DEMO_DISSOLVE = 2.4;
+  const DEMO_THETA = 0.3, DEMO_SWAY = 0.34, DEMO_SWAY_SECONDS = 28, DEMO_PHI = 1.42, DEMO_ZOOM = 0.62;
+  const demo = { phase: 'form', wait: 0, clock: 0 };
+  function demoStep(dt) {
+    demo.clock += dt;
+    view.theta = view.thetaTo = DEMO_THETA + DEMO_SWAY * Math.sin(demo.clock / DEMO_SWAY_SECONDS * Math.PI * 2);
+    view.phi = view.phiTo = DEMO_PHI; view.zoom = view.zoomTo = DEMO_ZOOM;
+    if (reduceMotion) { state.t = N; return; }
+    if (state.t < N - 1) state.t = N - 1;
+    if (demo.phase === 'form') {
+      state.t = Math.min(N, state.t + dt / STEP_SECONDS / paceAt(state.t));
+      if (state.t >= N) { demo.phase = 'hold'; demo.wait = DEMO_HOLD; }
+    } else if (demo.phase === 'dissolve') {
+      state.t = Math.max(N - 1, state.t - dt / DEMO_DISSOLVE);
+      if (state.t <= N - 1) { demo.phase = 'rest'; demo.wait = DEMO_REST; }
+    } else {
+      demo.wait -= dt;
+      if (demo.wait <= 0) demo.phase = demo.phase === 'hold' ? 'dissolve' : 'form';
+    }
+  }
+  let last = performance.now();
+  let isOnScreen = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver((entries) => { isOnScreen = entries[0].isIntersecting; }).observe(stage);
+  function frame(now) {
+    if (!isOnScreen) { last = now; requestAnimationFrame(frame); return; }
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const before = [state.t, state.e, view.theta, view.phi, view.zoom].join();
+    if (isDemo) demoStep(dt);
+    else if (state.mode === 'assemble' && state.playing) {
+      if (state.t >= N) { state.hold += dt; if (state.hold > HOLD_SECONDS) { state.t = 0; state.hold = 0; } }
+      else state.t = Math.min(N, state.t + dt / STEP_SECONDS / paceAt(state.t));
+      scrub.value = state.t;
+    } else if (state.mode !== 'assemble') {
+      const d = state.tTarget - state.t;
+      const slow = d > 0 ? paceAt(state.t) : 1;
+      state.t = Math.abs(d) < 0.002 ? state.tTarget : state.t + clamp(d, -dt / 0.75 / slow, dt / 0.75 / slow) * (Math.abs(d) > 1.5 ? 6 : 1);
+    }
+    const de = state.eTarget - state.e;
+    state.e = Math.abs(de) < 0.001 ? state.eTarget : state.e + de * Math.min(1, dt * TWEEN_RATE);
+    for (const k of ['theta', 'phi', 'zoom']) { const d = view[k + 'To'] - view[k]; view[k] = Math.abs(d) < 1e-4 ? view[k + 'To'] : view[k] + d * Math.min(1, dt * 12); }
+    if (dirty || before !== [state.t, state.e, view.theta, view.phi, view.zoom].join()) {
+      applyState(); placeCamera(); renderer.render(scene, camera); dirty = false;
+    }
+    requestAnimationFrame(frame);
+  }
+
+  const scrub = $('scrub'); scrub.max = N;
+  const spreadInput = $('spread'), playButton = $('play'), count = $('count');
+  const ICON_PLAY = '<svg viewBox="0 0 14 14"><path class="solid" d="M4 2.2v9.6L12 7z"/></svg>';
+  const ICON_PAUSE = '<svg viewBox="0 0 14 14"><path d="M4.5 2.5v9M9.5 2.5v9"/></svg>';
+  function setPlaying(on) { state.playing = on; playButton.innerHTML = on ? ICON_PAUSE : ICON_PLAY; playButton.setAttribute('aria-label', on ? 'Pause' : 'Play'); }
+  function showStep() {
+    count.textContent = String(state.step).padStart(2, '0') + ' / ' + N;
+    const name = document.createElement('span'); name.textContent = STEPS[state.step - 1].name; count.appendChild(name);
+    $('prev').disabled = state.step <= 1; $('next').disabled = state.step >= N;
+    $('prev').style.opacity = state.step <= 1 ? 0.3 : 1; $('next').style.opacity = state.step >= N ? 0.3 : 1;
+  }
+  function setStep(k) { state.step = clamp(k, 1, N); state.tTarget = state.step; showStep(); }
+  function setMode(mode, fromHash) {
+    if (!['assemble', 'steps', 'explode'].includes(mode)) mode = 'assemble';
+    state.mode = mode;
+    for (const b of document.querySelectorAll('.modes button')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+    for (const m of ['assemble', 'steps', 'explode']) $('row-' + m).hidden = m !== mode;
+    if (mode === 'assemble') { state.eTarget = 0; state.hold = 0; state.t = reduceMotion ? N : 0; setPlaying(!reduceMotion); scrub.value = state.t; }
+    if (mode === 'steps') { state.eTarget = 0; setStep(Math.max(1, Math.min(N, Math.ceil(state.t) || 1))); }
+    if (mode === 'explode') { state.t = state.tTarget = N; state.eTarget = state.spread; }
+    if (!fromHash) { try { history.replaceState(null, '', '#' + mode); } catch (e) { } }
+    dirty = true;
+  }
+  playButton.addEventListener('click', () => { if (!state.playing && state.t >= N) state.t = 0; state.hold = 0; setPlaying(!state.playing); });
+  scrub.addEventListener('input', () => { setPlaying(false); state.t = Number(scrub.value); dirty = true; });
+  spreadInput.addEventListener('input', () => { state.spread = Number(spreadInput.value); state.eTarget = state.spread; });
+  $('prev').addEventListener('click', () => setStep(state.step - 1));
+  $('next').addEventListener('click', () => setStep(state.step + 1));
+  for (const b of document.querySelectorAll('.modes button')) b.addEventListener('click', () => setMode(b.dataset.mode));
+  addEventListener('hashchange', () => setMode(location.hash.slice(1), true));
+  addEventListener('keydown', (ev) => {
+    if (ev.target instanceof HTMLInputElement) return;
+    if (state.mode === 'steps' && ev.key === 'ArrowRight') setStep(state.step + 1);
+    if (state.mode === 'steps' && ev.key === 'ArrowLeft') setStep(state.step - 1);
+    if (state.mode === 'assemble' && ev.key === ' ') { ev.preventDefault(); playButton.click(); }
+  });
+
+  const pointers = new Map(); let pinch = 0;
+  stage.addEventListener('pointerdown', (ev) => { stage.setPointerCapture(ev.pointerId); pointers.set(ev.pointerId, [ev.clientX, ev.clientY]); pinch = 0; });
+  stage.addEventListener('pointermove', (ev) => {
+    const prev = pointers.get(ev.pointerId); if (!prev) return;
+    pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (pointers.size === 1) {
+      view.thetaTo -= (ev.clientX - prev[0]) * 0.006;
+      view.phiTo = clamp(view.phiTo - (ev.clientY - prev[1]) * 0.005, 0.15, Math.PI / 2 + 0.25);
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) view.zoomTo = clamp(view.zoomTo * (pinch / d), ZOOM_MIN, ZOOM_MAX);
+      pinch = d;
+    }
+  });
+  const release = (ev) => { pointers.delete(ev.pointerId); pinch = 0; };
+  stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release);
+  let wheelZoom = false;
+  stage.addEventListener('pointerdown', () => { wheelZoom = true; });
+  stage.addEventListener('pointerleave', () => { wheelZoom = false; });
+  stage.addEventListener('wheel', (ev) => { if (!wheelZoom && !ev.ctrlKey) return; ev.preventDefault(); view.zoomTo = clamp(view.zoomTo * Math.exp(ev.deltaY * 0.0012), ZOOM_MIN, ZOOM_MAX); }, { passive: false });
+
+  if (typeof THREE === 'undefined') { fail('The 3D library did not load. Check the connection and reload'); return; }
+  loadModel().then((model) => {
+    buildScene(model);
+    status.hidden = true; bar.hidden = false;
+    setMode(location.hash.slice(1) || 'assemble', true);
+    resize(); addEventListener('resize', resize);
+    requestAnimationFrame(frame);
+  }).catch((err) => { console.error(err); fail('The model failed to load: ' + err.message); });
+})();
+</script>

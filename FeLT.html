@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>FeLT — Bang Xiao (Evan)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="FeLT (Ferrofluid-embodied Language of Transformers) is a ferrofluid display through which an AI responds physically." />
+  <link rel="icon" type="image/png" href="assets/images/general/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;800;900&family=Playfair+Display:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/case.css" />
+  <link rel="stylesheet" href="css/felt.css" />
+</head>
+
+<body>
+  <header class="site-header transparent" aria-label="Primary">
+    <a href="index.html" class="logo" aria-label="Home"><img class="logo-img" src="assets/images/general/logo.png" alt="Bang Xiao (Evan) logo" /></a>
+    <nav>
+      <a href="projects.html">Projects</a>
+      <a href="publications.html">Publications</a>
+      <a href="about.html">About</a>
+      <a class="btn" href="mailto:bx2181@nyu.edu">Contact</a>
+    </nav>
+  </header>
+
+  <section class="hero-video" aria-label="FeLT">
+    <video autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/FeLT/web/loop.jpg"><source src="assets/images/projects/FeLT/web/loop.mp4" type="video/mp4" /></video>
+  </section>
+
+  <section class="section pad-top mast felt-intro" aria-label="Overview">
+    <div class="wrap mast-grid reveal">
+      <div>
+        <h1 class="felt-title">FeLT <span>Bang Xiao</span></h1>
+      </div>
+      <div class="col abstract">
+        <p>FeLT (Ferrofluid-embodied Language of Transformers) is a ferrofluid display through which an AI responds physically, so people can encounter a machine's answer as a living material rather than as text on a screen. A vision-language model takes input from a camera, a keyboard and other channels, and forms its response in ferrofluid behind a glass panel, where the shape holds briefly and then dissolves on its own.</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="work" aria-label="The work">
+    <section class="work-block reveal">
+      <iframe class="felt-frame" src="assets/felt/index.html" title="Interactive 3D assembly model of FeLT" loading="lazy" allowfullscreen></iframe>
+    </section>
+    <section class="work-block reveal">
+      <span class="work-label">How it works</span>
+      <div class="felt-flow">
+        <div>
+          <figure><img loading="lazy" src="assets/images/projects/FeLT/web/scene.jpg" alt="A visitor standing at FeLT on its plinth" /></figure>
+          <h3>You act</h3>
+          <p>You type, talk, or move in front of the tank. Any of these can start a reply.</p>
+        </div>
+        <div>
+          <figure><img loading="lazy" src="assets/images/projects/FeLT/web/inputs.jpg" alt="FeLT with its webcam, keyboard and microphone" /></figure>
+          <h3>It understands</h3>
+          <p>The AI takes in what you wrote, said or did, and works out what you mean.</p>
+        </div>
+        <div>
+          <figure><img loading="lazy" src="assets/images/projects/FeLT/web/answer.jpg" alt="Ferrofluid held in a shape on the magnet grid" /></figure>
+          <h3>It answers</h3>
+          <p>It forms a shape for its reply, and the magnets pull the fluid into that shape.</p>
+        </div>
+        <div>
+          <figure><img loading="lazy" src="assets/images/projects/FeLT/web/lets-go.jpg" alt="The magnet grid empty again, the fluid back in the pool" /></figure>
+          <h3>It lets go</h3>
+          <p>The shape holds for a moment, then sinks back into the pool.</p>
+        </div>
+      </div>
+    </section>
+    <section class="work-block felt-row reveal">
+      <figure><img loading="lazy" src="assets/images/projects/FeLT/web/loop.jpg" alt="Ferrofluid forming the letters HI on the magnet grid" /></figure>
+      <div class="col">
+        <p>FeLT works in two modes. In Display mode, the AI answers with words, letters or symbols that people can read, which turns a familiar conversation with an AI into a slow, physical event. In Alignment mode, the AI answers in an abstract form of its own, without a vocabulary that we defined for it, while a separate log explains in plain language what it meant. Visitors can watch the answer form, try to interpret it, and then compare their reading with the AI's own explanation.</p>
+      </div>
+    </section>
+    <section class="work-block felt-row reveal">
+      <figure><img loading="lazy" src="assets/images/projects/FeLT/web/glyph.jpg" alt="An abstract ferrofluid shape on the magnet grid, seen from the front" /></figure>
+      <div class="col">
+        <p>As AI systems begin to produce work that is correct but increasingly difficult for people to understand, the gap between what an AI means and what humans can follow becomes a central problem for human-AI alignment. Most interfaces hide this gap by translating every output into human language. FeLT instead makes the gap visible and tangible: by letting an AI respond in a material that people can see but cannot always read, it asks how people respond to, interpret and trust an intelligence whose answers they can only partly understand.</p>
+      </div>
+    </section>
+    <section class="work-block reveal">
+      <span class="work-label">Software pipeline</span>
+      <div class="felt-pipe" data-felt-pipeline>
+        <div class="felt-pipe-top">
+          <div data-stage>
+            <h3>Multimodal input</h3>
+            <div class="felt-inputs">
+              <div data-input><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="24" rx="2"/><circle cx="24" cy="20" r="6"/><path d="M24 32v8M16 40h16"/></svg><span>Camera</span></div>
+              <div data-input><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="4" width="12" height="24" rx="6"/><path d="M12 22a12 12 0 0 0 24 0M24 34v8M16 42h16"/></svg><span>Microphone</span></div>
+              <div data-input><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="12" width="40" height="24" rx="2"/><path d="M11 20h26M11 28h26"/></svg><span>Keyboard</span></div>
+            </div>
+            <p class="felt-note">Sent together in one request</p>
+          </div>
+          <svg class="felt-arrow" data-arrow viewBox="0 0 56 16" aria-hidden="true"><path d="M0 8h53M46 2l7 6-7 6"/></svg>
+          <div data-stage>
+            <h3>Claude API request</h3>
+          <div class="felt-code" data-lines="request">
+            <div><span>model</span>claude</div>
+            <div><span>tools</span>[draw_reply]</div>
+            <div><span>tool_choice</span>draw_reply</div>
+            <div><span>content</span>camera frame, transcript, text</div>
+            <div><em>draw_reply input schema</em></div>
+            <div><span>grid</span>int[12][20], 0 or 1</div>
+            <div><span>hold_ms</span>int</div>
+            <div><span>log</span>{saw, meant}</div>
+          </div>
+            <p class="felt-note">The tool call returns JSON</p>
+          </div>
+          <svg class="felt-arrow" data-arrow viewBox="0 0 56 16" aria-hidden="true"><path d="M0 8h53M46 2l7 6-7 6"/></svg>
+          <div data-stage>
+            <h3>Returned JSON</h3>
+          <div class="felt-code" data-lines="json">
+            <div>{</div>
+            <div>&nbsp;&nbsp;"grid": [[0,0,0,1,1,0,…], … 12 × 20],</div>
+            <div>&nbsp;&nbsp;"hold_ms": 1500,</div>
+            <div>&nbsp;&nbsp;"log": {</div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;"saw": "a person waving",</div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;"meant": "hello, I see you"</div>
+            <div>&nbsp;&nbsp;}</div>
+            <div>}</div>
+          </div>
+            <p class="felt-note">The log never reaches the tank</p>
+          </div>
+        </div>
+        <div class="felt-link"><svg class="felt-arrow down" data-arrow viewBox="0 0 56 16" aria-hidden="true"><path d="M0 8h53M46 2l7 6-7 6"/></svg><span>ESP32-S3, over I2C</span></div>
+        <div class="felt-pipe-bottom">
+          <div data-stage>
+            <h3>15 modules</h3>
+            <div class="felt-grid" data-grid role="img" aria-label="The 12 by 20 grid of cells, split into 15 modules, with the cells of the letters HI switched on"></div>
+          </div>
+          <svg class="felt-arrow" data-arrow viewBox="0 0 56 16" aria-hidden="true"><path d="M0 8h53M46 2l7 6-7 6"/></svg>
+          <div data-stage>
+            <h3>Ferrofluid</h3>
+            <video muted playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/FeLT/web/loop.jpg" aria-label="Render of the ferrofluid forming the letters HI"><source src="assets/images/projects/FeLT/web/loop.mp4" type="video/mp4" /></video>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="work-block felt-modules reveal">
+      <span class="work-label">Built from modules</span>
+      <p>Every module is the same, so the wall grows by plugging in another tile. FeLT uses 15 of them for its 240 magnets, and the same tile can build a bigger or differently shaped wall without redesigning the electronics.</p>
+      <div class="media-grid" style="--cols:2">
+        <figure><img loading="lazy" src="assets/images/projects/FeLT/web/module-front.jpg" alt="Front of a magnet module: sixteen electromagnets in a printed holder" /><figcaption>Electromagnets in a printed holder</figcaption></figure>
+        <figure><img loading="lazy" src="assets/images/projects/FeLT/web/module.jpg" alt="Back of a magnet module with its driver boards and wiring" /><figcaption>PCA9685 and MOSFET boards</figcaption></figure>
+        <figure><img loading="lazy" src="assets/images/projects/FeLT/web/module-rear.jpg" alt="Rear of a magnet module: driver boards seen straight on" /></figure>
+        <figure><img loading="lazy" src="assets/images/projects/FeLT/web/module-top.jpg" alt="A magnet module seen from above" /></figure>
+      </div>
+    </section>
+    <section class="work-block reveal">
+      <div class="felt-logos">
+        <img src="assets/images/projects/FeLT/web/logo-bialign.png" alt="BiAlign Lab" loading="lazy" />
+        <img src="assets/images/projects/FeLT/web/logo-nyush.png" alt="NYU Shanghai" loading="lazy" />
+      </div>
+    </section>
+  </main>
+
+  <div class="next">
+    <a href="robotic-arms-art.html"><span><span class="lede">Next project</span><strong>Robotic Arms in Art</strong></span><span class="arrow" aria-hidden="true">→</span></a>
+  </div>
+
+  <footer class="site-footer" aria-label="Footer">
+    <div class="footer-inner">
+      <a class="logo" href="index.html#top" aria-label="Home"><img class="logo-img" src="assets/images/general/logo.png" alt="Logo" /></a>
+      <div class="cols">
+        <div class="col">
+          <div class="col-title">Sitemap</div>
+          <ul>
+            <li><a href="index.html#top">Home</a></li>
+            <li><a href="projects.html">Projects</a></li>
+            <li><a href="publications.html">Publications</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="mailto:bx2181@nyu.edu">Contact</a></li>
+          </ul>
+        </div>
+        <div class="col social-col">
+          <div class="icons-vert">
+            <a class="icon-link" href="https://www.linkedin.com/in/evan-xiao-4a6060309/" aria-label="LinkedIn"><img class="icon-img" src="https://img.icons8.com/ios-glyphs/60/ffffff/linkedin.png" alt="LinkedIn"></a>
+            <a class="icon-link" href="https://www.instagram.com/evan_nn__" aria-label="Instagram"><img class="icon-img" src="https://img.icons8.com/ios-glyphs/60/ffffff/instagram-new.png" alt="Instagram"></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="legal">© <span id="year"></span> Bang Xiao (Evan)</div>
+  </footer>
+
+  <script src="js/case.js"></script>
+  <script src="js/felt-pipeline.js" defer></script>
+</body>
+
+</html>

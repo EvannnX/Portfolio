@@ -34,6 +34,11 @@ nav a:hover { opacity: 1 }
 .hero-video { position: relative; height: 100vh; max-height: 860px; width: 100%; overflow: hidden; background: #000 }
 .hero-video video, .hero-video img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center }
 .hero-video::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(9, 11, 18, .18) 0, rgba(9, 11, 18, .55) 70%, rgba(9, 11, 18, 1) 100%); pointer-events: none }
+/* A hero whose picture must stay whole from side to side: the box follows the picture's own
+   proportions (--ar), so only the top can be cropped on wide screens, and the dark wash is
+   kept to the header strip and the fade into the page. */
+.hero-video.whole { height: auto; aspect-ratio: var(--ar, 4 / 3); max-height: 860px }
+.hero-video.whole::after { background: linear-gradient(to bottom, rgba(9, 11, 18, .35) 0, rgba(9, 11, 18, 0) 22%, rgba(9, 11, 18, 0) 82%, rgba(9, 11, 18, 1) 100%) }
 
 /* ---------- Mast (Pulse) ---------- */
 .section { padding: 120px 0 }
