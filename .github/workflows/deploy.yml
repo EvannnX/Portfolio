@@ -73,13 +73,23 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "test -d '$DEPLOY_PATH' && command -v rsync"
           # Assets, styles and scripts first, pages last: if the run is interrupted,
           # the live pages never point at files that have not arrived yet.
-          rsync -rcz --partial --itemize-changes --chmod=D755,F644 --exclude='/*.html' -e 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes' /tmp/portfolio-site/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
-          rsync -rcz --partial --itemize-changes --chmod=D755,F644 -e 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes' /tmp/portfolio-site/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
-      - name: Verify uploaded homepage
+          # Keep rsync's default atomic replacement so a cancelled transfer
+          # cannot replace a published asset with a partial file.
+          rsync -rcz --itemize-changes --chmod=D755,F644 --exclude='/*.html' -e 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes' /tmp/portfolio-site/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+          rsync -rcz --itemize-changes --chmod=D755,F644 -e 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes' /tmp/portfolio-site/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+      - name: Verify uploaded homepage and MP4 files
         run: |
           local_hash=$(sha256sum /tmp/portfolio-site/index.html | cut -d ' ' -f 1)
           remote_hash=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "sha256sum '$DEPLOY_PATH/index.html'" | cut -d ' ' -f 1)
           test "$local_hash" = "$remote_hash"
+          (
+            cd /tmp/portfolio-site
+            find . -type f -iname '*.mp4' -exec sha256sum {} +
+          ) > /tmp/portfolio-mp4.sha256
+          if [ -s /tmp/portfolio-mp4.sha256 ]; then
+            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" \
+              "cd '$DEPLOY_PATH' && sha256sum --check --quiet -" < /tmp/portfolio-mp4.sha256
+          fi
       - name: Remove SSH key
         if: always()
         run: rm -f ~/.ssh/id_rsa
