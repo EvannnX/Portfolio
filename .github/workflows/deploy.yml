@@ -19,6 +19,8 @@ jobs:
       DEPLOY_PATH: /www/wwwroot/evan-xiao.com
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
       - name: Configure SSH
         env:
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -40,9 +42,32 @@ jobs:
             fi
           done
           test -s /tmp/portfolio-site/index.html
+          if find /tmp/portfolio-site -type f -iname '*.mp4' -size -1024c \
+            -exec grep -Ilx 'version https://git-lfs.github.com/spec/v1' {} + | grep .; then
+            echo 'Deployment contains Git LFS pointers instead of MP4 files.' >&2
+            exit 1
+          fi
       - name: Back up current website
         run: |
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p /www/backup/portfolio && tar -czf /www/backup/portfolio/site-\$(date +%Y%m%d-%H%M%S)-${GITHUB_RUN_ID}.tar.gz -C '$DEPLOY_PATH' --exclude='./f1' --exclude='./f1-backup-*' ."
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" \
+            bash -s -- "$DEPLOY_PATH" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" <<'REMOTE'
+          set -euo pipefail
+          site=$1
+          backup_dir=/www/backup/portfolio
+          mkdir -p "$backup_dir"
+          site_kib=$(du -sk --exclude=f1 --exclude='f1-backup-*' "$site" | awk '{print $1}')
+          available_kib=$(df -Pk "$backup_dir" | awk 'NR == 2 {print $4}')
+          # Leave room for the upload and the other sites on this filesystem.
+          if (( available_kib < site_kib + 2097152 )); then
+            echo 'Backup would leave less than 2 GiB available. Review existing backups before deploying.' >&2
+            exit 1
+          fi
+          backup="$backup_dir/site-$(date +%Y%m%d-%H%M%S)-$2-$3.tar.gz"
+          partial=$(mktemp "$backup.partial.XXXXXX")
+          trap 'rm -f -- "$partial"' EXIT
+          tar -czf "$partial" -C "$site" --exclude='./f1' --exclude='./f1-backup-*' .
+          mv -- "$partial" "$backup"
+          REMOTE
       - name: Upload website
         run: |
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "test -d '$DEPLOY_PATH' && command -v rsync"
