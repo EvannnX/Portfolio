@@ -47,36 +47,33 @@ jobs:
             echo 'Deployment contains Git LFS pointers instead of MP4 files.' >&2
             exit 1
           fi
-      - name: Back up current website
+      - name: Upload website and back up replaced files
         run: |
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" \
-            bash -s -- "$DEPLOY_PATH" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" <<'REMOTE'
+          remote="$DEPLOY_USER@$DEPLOY_HOST"
+          ssh_options=(-o BatchMode=yes -o StrictHostKeyChecking=yes)
+          target="$remote:$DEPLOY_PATH/"
+          backup_dir="/www/backup/portfolio/changes-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          sync_options=(-rcz --chmod=D755,F644 -e "ssh ${ssh_options[*]}")
+          # Size only the files rsync will send, rounding up for filesystem blocks.
+          changed_kib=$(rsync "${sync_options[@]}" --dry-run --out-format='%i %l' /tmp/portfolio-site/ "$target" |
+            awk 'substr($1, 1, 2) == ">f" { total += int(($2 + 4095) / 4096) * 4 } END { printf "%.0f", total }')
+          ssh "${ssh_options[@]}" "$remote" bash -s -- "$DEPLOY_PATH" "$backup_dir" "$changed_kib" <<'REMOTE'
           set -euo pipefail
           site=$1
-          backup_dir=/www/backup/portfolio
-          mkdir -p "$backup_dir"
-          site_kib=$(du -sk --exclude=f1 --exclude='f1-backup-*' "$site" | awk '{print $1}')
-          available_kib=$(df -Pk "$backup_dir" | awk 'NR == 2 {print $4}')
-          # Leave room for the upload and the other sites on this filesystem.
-          if (( available_kib < site_kib + 2097152 )); then
-            echo 'Backup would leave less than 2 GiB available. Review existing backups before deploying.' >&2
+          backup=$2
+          changed_kib=$3
+          install -d -m 700 "$backup"
+          test "$(stat -c %d "$site")" = "$(stat -c %d "$backup")"
+          available_kib=$(df -Pk "$site" | awk 'NR == 2 {print $4}')
+          if (( available_kib < changed_kib + 2097152 )); then
+            echo 'Upload and incremental backup would leave less than 2 GiB available.' >&2
             exit 1
           fi
-          backup="$backup_dir/site-$(date +%Y%m%d-%H%M%S)-$2-$3.tar.gz"
-          partial=$(mktemp "$backup.partial.XXXXXX")
-          trap 'rm -f -- "$partial"' EXIT
-          tar -czf "$partial" -C "$site" --exclude='./f1' --exclude='./f1-backup-*' .
-          mv -- "$partial" "$backup"
           REMOTE
-      - name: Upload website
-        run: |
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "test -d '$DEPLOY_PATH' && command -v rsync"
-          # Assets, styles and scripts first, pages last: if the run is interrupted,
-          # the live pages never point at files that have not arrived yet.
-          # Keep rsync's default atomic replacement so a cancelled transfer
-          # cannot replace a published asset with a partial file.
-          rsync -rcz --itemize-changes --chmod=D755,F644 --exclude='/*.html' -e 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes' /tmp/portfolio-site/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
-          rsync -rcz --itemize-changes --chmod=D755,F644 -e 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes' /tmp/portfolio-site/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+          # Save previous versions outside the web root. Publish HTML after assets.
+          sync_options+=(--backup --backup-dir="$backup_dir" --itemize-changes)
+          rsync "${sync_options[@]}" --exclude='/*.html' /tmp/portfolio-site/ "$target"
+          rsync "${sync_options[@]}" --include='/*.html' --exclude='*' /tmp/portfolio-site/ "$target"
       - name: Verify uploaded homepage and MP4 files
         run: |
           local_hash=$(sha256sum /tmp/portfolio-site/index.html | cut -d ' ' -f 1)
