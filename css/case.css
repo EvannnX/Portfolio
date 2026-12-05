@@ -25,7 +25,7 @@ button { font: inherit; color: inherit }
 .site-header { position: fixed; inset: 0 0 auto 0; height: var(--header-h); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; background: var(--glass); backdrop-filter: saturate(130%) blur(var(--header-blur)); box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset; transition: background .25s, box-shadow .25s, backdrop-filter .25s }
 .site-header.transparent { background: transparent; box-shadow: none; backdrop-filter: none }
 .logo { display: inline-flex; align-items: center; text-decoration: none }
-.logo-img { height: 30px; width: auto; display: block }
+.logo-img { height: 60px; width: auto; display: block }
 nav a { color: #fff; text-decoration: none; opacity: .92; font-weight: 800; letter-spacing: .12em; font-size: .78rem; margin: 0 12px; text-transform: uppercase }
 nav a:hover { opacity: 1 }
 .btn { appearance: none; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .06); color: #fff; padding: 10px 14px; border-radius: 999px; font-weight: 700; letter-spacing: .02em; text-decoration: none }
@@ -157,7 +157,7 @@ a.pill:hover { background-size: 0 1px }
 .site-footer::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 80px; background: radial-gradient(60% 100% at 50% 0%, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0)) }
 .footer-inner { max-width: var(--maxw); margin: 0 auto; padding: 36px 24px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; gap: 36px }
 .site-footer .logo { grid-column: 1 / span 4 }
-.site-footer .logo-img { height: 44px; width: auto; max-width: none }
+.site-footer .logo-img { height: 76px; width: auto; max-width: none }
 .cols { display: flex; gap: 64px; grid-column: 9 / span 4; justify-self: start; align-items: center }
 .col-title { font-size: .85rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; opacity: .8; margin-bottom: 10px }
 .cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
