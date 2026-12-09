@@ -24,7 +24,7 @@
       --text: #e8ecef;
       --muted: #c8ced4;
       --brand: #ffffff;
-      --header-blur: 8px;
+      --header-blur: 18px;
       --maxw: 1200px;
     }
 
@@ -54,16 +54,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 18px 24px;
+      padding: 12px 24px;
       z-index: 50;
-      background: transparent;
-      transition: background-color .35s, box-shadow .35s, backdrop-filter .35s
+      isolation: isolate;
+      --header-glass: 0
     }
 
-    .site-header.scrolled {
-      background: rgba(9, 12, 15, .55);
-      backdrop-filter: saturate(130%) blur(var(--header-blur));
-      box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset
+    /* Graded glass: strongest at the top edge, fading out toward the bottom.
+       --header-glass ramps from 0 to 1 over the first part of the scroll. */
+    .site-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(9, 12, 15, .6) 50%, rgba(9, 12, 15, 0));
+      -webkit-backdrop-filter: blur(var(--header-blur));
+      backdrop-filter: blur(var(--header-blur));
+      -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+      mask-image: linear-gradient(to bottom, #000 70%, transparent);
+      opacity: var(--header-glass)
     }
 
     .logo {
@@ -937,8 +947,7 @@
 </head>
 
 <body>
-  <header class="site-header" id="siteHeader" aria-label="Primary"
-    style="background:transparent;backdrop-filter:none;box-shadow:none;">
+  <header class="site-header" id="siteHeader" aria-label="Primary">
     <a class="logo" href="index.html#top" aria-label="Home">
       <img class="logo-img" src="assets/images/general/logo.png" alt="Logo" />
     </a>
@@ -946,7 +955,7 @@
       <a href="projects.html">Projects</a>
       <a href="publications.html">Publications</a>
       <a href="about.html">About</a>
-      <a class="btn" href="mailto:bx2181@nyu.edu">Contact</a>
+      <a class="btn" href="contact.html">Contact</a>
     </nav>
   </header>
 
@@ -1024,7 +1033,6 @@
               <a href="https://arxiv.org/abs/2610.34865" target="_blank" rel="noopener">arXiv:2610.34865 ↗</a>
               <a href="https://arxiv.org/pdf/2610.34865" target="_blank" rel="noopener">PDF ↗</a>
               <a href="Echoes.html">Project page</a>
-              <a href="publications.html">All research</a>
             </p>
           </div>
         </li>
@@ -1036,11 +1044,7 @@
   <section id="projects" class="section projects" aria-label="Projects">
     <header class="projects-mast">
       <h2 class="projects-title">
-        <span class="mute">Some of my</span>
-        <span class="fancy">Favorite</span>
-        <span class="strong">Projects</span>
-        <span class="mute">I've Created in</span>
-        <span class="strong">the Last Few Years</span>
+        <span class="fancy">Projects</span>
       </h2>
     </header>
 
@@ -1124,7 +1128,7 @@
             <li><a href="projects.html">Projects</a></li>
             <li><a href="publications.html">Publications</a></li>
             <li><a href="about.html">About</a></li>
-            <li><a href="mailto:bx2181@nyu.edu">Contact</a></li>
+            <li><a href="contact.html">Contact</a></li>
           </ul>
         </div>
         <div class="col social-col">
@@ -1145,20 +1149,15 @@
       const header = document.getElementById('siteHeader');
       const hero = document.querySelector('.hero');
       const video = document.getElementById('bgVideo');
-      const sentinel = document.getElementById('projectsSentinel');
 
-      // === Header transparency: transparent over HERO, solid when project grid is under header ===
-      const applySentinelObserver = () => {
-        if (!sentinel) return;
-        const hh = header.getBoundingClientRect().height || 64;
-        const obs = new IntersectionObserver(([entry]) => {
-          // Solid header once we've scrolled PAST the sentinel (i.e., when it's no longer intersecting)
-          header.classList.toggle('scrolled', !entry.isIntersecting);
-        }, { rootMargin: `-${hh}px 0px 0px 0px`, threshold: 0 });
-        obs.observe(sentinel);
+      // === Header: glass fades in gradually over the first stretch of scrolling ===
+      const GLASS_RAMP_PX = 160;
+      const updateHeader = () => {
+        const glass = Math.min(Math.max(window.scrollY / GLASS_RAMP_PX, 0), 1);
+        header.style.setProperty('--header-glass', glass.toFixed(3));
       };
-      applySentinelObserver();
-      window.addEventListener('resize', applySentinelObserver, { passive: true });
+      updateHeader();
+      window.addEventListener('scroll', updateHeader, { passive: true });
 
       // Pause video once hero is mostly out of view (saves power)
       if ('IntersectionObserver' in window && video && hero) {

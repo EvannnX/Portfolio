@@ -11,82 +11,78 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # The link from GitHub runners to the server is slow; media uploads can take a while.
-    timeout-minutes: 45
+    timeout-minutes: 20
     env:
-      DEPLOY_HOST: 111.229.247.82
-      DEPLOY_USER: root
-      DEPLOY_PATH: /www/wwwroot/evan-xiao.com
+      SITE_DIR: /tmp/portfolio-site
+      SITE_URL: https://bangxiaohci.com
+      # Cloudflare Workers static assets reject any single file over 25 MiB.
+      MAX_ASSET_SIZE: 25M
+      # Account ID is an identifier, not a credential; the API token stays in the CLOUDFLARE secret.
+      CLOUDFLARE_ACCOUNT_ID: 9adcef83e2361ae0f369bde72cf94768
     steps:
       - uses: actions/checkout@v4
         with:
           lfs: true
-      - name: Configure SSH
+
+      - name: Check Cloudflare secret
         env:
-          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE }}
         run: |
-          test -n "$SSH_KEY"
-          test -n "$KNOWN_HOSTS"
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_rsa
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/id_rsa ~/.ssh/known_hosts
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo 'Add the Cloudflare API token as the CLOUDFLARE secret under Settings > Secrets and variables > Actions.' >&2
+            exit 1
+          fi
+
       - name: Prepare website files
         run: |
-          mkdir -p /tmp/portfolio-site
-          find . -maxdepth 1 -type f \( -name '*.html' -o -name 'robots.txt' -o -name 'sitemap.xml' -o -name 'favicon.ico' \) -exec cp {} /tmp/portfolio-site/ \;
+          mkdir -p "$SITE_DIR"
+          find . -maxdepth 1 -type f \( -name '*.html' -o -name 'robots.txt' -o -name 'sitemap.xml' -o -name 'favicon.ico' \) \
+            ! -name 'template.html' -exec cp {} "$SITE_DIR"/ \;
           for dir in assets css js data; do
             if [ -d "$dir" ]; then
-              rsync -r --exclude='.DS_Store' --exclude='*.pem' --exclude='*.key' --exclude='.env*' "$dir" /tmp/portfolio-site/
+              rsync -r --exclude='.DS_Store' --exclude='*.pem' --exclude='*.key' --exclude='.env*' \
+                --max-size="$MAX_ASSET_SIZE" "$dir" "$SITE_DIR"/
             fi
           done
-          test -s /tmp/portfolio-site/index.html
-          if find /tmp/portfolio-site -type f -iname '*.mp4' -size -1024c \
+          test -s "$SITE_DIR/index.html"
+          if find "$SITE_DIR" -type f -iname '*.mp4' -size -1024c \
             -exec grep -Ilx 'version https://git-lfs.github.com/spec/v1' {} + | grep .; then
             echo 'Deployment contains Git LFS pointers instead of MP4 files.' >&2
             exit 1
           fi
-      - name: Upload website and back up replaced files
+          echo 'Skipped (over the 25 MiB limit):'
+          find assets -type f -size +"$MAX_ASSET_SIZE" -print || true
+
+      - name: Fail if a page links to a skipped file
         run: |
-          remote="$DEPLOY_USER@$DEPLOY_HOST"
-          ssh_options=(-o BatchMode=yes -o StrictHostKeyChecking=yes)
-          target="$remote:$DEPLOY_PATH/"
-          backup_dir="/www/backup/portfolio/changes-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          sync_options=(-rcz --chmod=D755,F644 -e "ssh ${ssh_options[*]}")
-          # Size only the files rsync will send, rounding up for filesystem blocks.
-          changed_kib=$(rsync "${sync_options[@]}" --dry-run --out-format='%i %l' /tmp/portfolio-site/ "$target" |
-            awk 'substr($1, 1, 2) == ">f" { total += int(($2 + 4095) / 4096) * 4 } END { printf "%.0f", total }')
-          ssh "${ssh_options[@]}" "$remote" bash -s -- "$DEPLOY_PATH" "$backup_dir" "$changed_kib" <<'REMOTE'
-          set -euo pipefail
-          site=$1
-          backup=$2
-          changed_kib=$3
-          install -d -m 700 "$backup"
-          test "$(stat -c %d "$site")" = "$(stat -c %d "$backup")"
-          available_kib=$(df -Pk "$site" | awk 'NR == 2 {print $4}')
-          if (( available_kib < changed_kib + 2097152 )); then
-            echo 'Upload and incremental backup would leave less than 2 GiB available.' >&2
-            exit 1
-          fi
-          REMOTE
-          # Save previous versions outside the web root. Publish HTML after assets.
-          sync_options+=(--backup --backup-dir="$backup_dir" --itemize-changes)
-          rsync "${sync_options[@]}" --exclude='/*.html' /tmp/portfolio-site/ "$target"
-          rsync "${sync_options[@]}" --include='/*.html' --exclude='*' /tmp/portfolio-site/ "$target"
-      - name: Verify uploaded homepage and MP4 files
+          missing=0
+          for f in $(find assets -type f -size +"$MAX_ASSET_SIZE"); do
+            if grep -lF "$f" "$SITE_DIR"/*.html; then
+              echo "A page links to $f, which is too large for Cloudflare." >&2
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE }}
+          accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
+          # Same version that deployed the site by hand on 2026-12-09.
+          wranglerVersion: "4.172.1"
+          command: deploy --name portfolio --assets ${{ env.SITE_DIR }} --compatibility-date 2026-12-01
+
+      - name: Verify the live homepage
         run: |
-          local_hash=$(sha256sum /tmp/portfolio-site/index.html | cut -d ' ' -f 1)
-          remote_hash=$(ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "sha256sum '$DEPLOY_PATH/index.html'" | cut -d ' ' -f 1)
-          test "$local_hash" = "$remote_hash"
-          (
-            cd /tmp/portfolio-site
-            find . -type f -iname '*.mp4' -exec sha256sum {} +
-          ) > /tmp/portfolio-mp4.sha256
-          if [ -s /tmp/portfolio-mp4.sha256 ]; then
-            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" \
-              "cd '$DEPLOY_PATH' && sha256sum --check --quiet -" < /tmp/portfolio-mp4.sha256
-          fi
-      - name: Remove SSH key
-        if: always()
-        run: rm -f ~/.ssh/id_rsa
+          expected=$(sha256sum "$SITE_DIR/index.html" | cut -d ' ' -f 1)
+          for attempt in 1 2 3 4 5 6; do
+            actual=$(curl -fsSL "$SITE_URL/?deploy=$GITHUB_RUN_ID" | sha256sum | cut -d ' ' -f 1) || actual=
+            if [ "$actual" = "$expected" ]; then
+              echo 'Live homepage matches this commit.'
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'The live homepage does not match this commit yet.' >&2
+          exit 1

@@ -22,7 +22,7 @@
       <a href="projects.html">Projects</a>
       <a href="publications.html">Publications</a>
       <a href="about.html">About</a>
-      <a class="btn" href="mailto:bx2181@nyu.edu">Contact</a>
+      <a class="btn" href="contact.html">Contact</a>
     </nav>
   </header>
 
@@ -39,6 +39,7 @@
           <dl>
             <dt>Created by</dt><dd>Bang Xiao, Baosheng Jin, Jinhan Niu, Xingchen Zhang, Hua Shen</dd>
             <dt>Publication</dt><dd>UbiComp / ISWC 2026</dd>
+            <dt>Award</dt><dd>NYU Shanghai 2026 Best Research Project in Computer Science, Data Science &amp; Engineering</dd>
             <dt>Paper</dt><dd><a href="https://arxiv.org/abs/2610.34865" target="_blank" rel="noopener">arXiv:2610.34865 ↗</a> / <a href="https://arxiv.org/pdf/2610.34865" target="_blank" rel="noopener">PDF ↗</a></dd>
           </dl>
         </div>
@@ -54,6 +55,17 @@
     <section class="work-block reveal">
       <span class="work-label">Demo</span>
       <div class="video-frame"><video controls playsinline preload="none" poster="assets/images/projects/Echoes/web/demo.jpg"><source src="assets/images/projects/Echoes/web/demo.mp4" type="video/mp4" /></video></div>
+    </section>
+    <section class="work-block reveal">
+      <span class="work-label">How a visit works</span>
+      <p>A visitor taps the glasses, looks at a building and asks. ECHOES recognizes the site, answers from verified records, points to the next stop and keeps the style the visitor prefers.</p>
+      <div class="media-grid flow" style="--cols:5;--ar:630 / 1232">
+        <figure><img loading="lazy" src="assets/images/projects/Echoes/web/flow-1.jpg" alt="View through the Rokid glasses on East Nanjing Road: activate" /><figcaption><strong>Activate.</strong> Tap the glasses or say "ECHOES".</figcaption></figure>
+        <figure><img loading="lazy" src="assets/images/projects/Echoes/web/flow-2.jpg" alt="View through the Rokid glasses on East Nanjing Road: ground the site" /><figcaption><strong>Ground the site.</strong> It recognizes the building in view.</figcaption></figure>
+        <figure><img loading="lazy" src="assets/images/projects/Echoes/web/flow-3.jpg" alt="View through the Rokid glasses on East Nanjing Road: ask a question" /><figcaption><strong>Ask a question.</strong> A short answer grounded in records.</figcaption></figure>
+        <figure><img loading="lazy" src="assets/images/projects/Echoes/web/flow-4.jpg" alt="View through the Rokid glasses on East Nanjing Road: extend the route" /><figcaption><strong>Extend the route.</strong> It points to a nearby site.</figcaption></figure>
+        <figure><img loading="lazy" src="assets/images/projects/Echoes/web/flow-5.jpg" alt="View through the Rokid glasses on East Nanjing Road: adapt follow-ups" /><figcaption><strong>Adapt follow-ups.</strong> It keeps the visitor's preferred style.</figcaption></figure>
+      </div>
     </section>
     <section class="work-block reveal">
       <span class="work-label">System</span>
@@ -151,6 +163,23 @@
         <figure><img loading="lazy" src="assets/images/projects/Echoes/web/booth-2.jpg" alt="Explaining ECHOES to a visitor" /></figure>
       </div>
     </section>
+    <section class="work-block reveal">
+      <span class="work-label">Future work</span>
+      <h2>Extending ECHOES with a <span class="hl-lib">persona library</span> and a <span class="hl-twin">digital twin</span></h2>
+      <div class="tw-intro">
+        <div><h3 class="hl-lib">Persona library</h3><p>Stores visitor personas inferred by <strong>VLM-B</strong> from simulated visitors' questions, plus personas from real visitors after each tour. Every finished tour adds the visitor's anonymized digital twin as a new persona, so the library keeps growing beyond the presets.</p></div>
+        <div><h3 class="hl-twin">Digital twin</h3><p>Models one visitor during one tour, starting from the library personas closest to their <strong>opening survey</strong> answers. After every question and answer, the <strong>tagging agent</strong> updates the twin's intent and interests.</p></div>
+      </div>
+
+      <figure class="twin-figure"><img loading="lazy" src="assets/images/projects/Echoes/web/twin-diagram.svg?v=3" alt="Planned ECHOES pipeline. Persona library, long-term: tour videos recorded along the Bund; simulated visitors, where VLM-A asks questions following a visitor profile; inferred personas, where VLM-B infers the persona from the questions; and the persona library of preset and real visitor personas. Digital twin, short-term: an opening survey is matched to the nearest personas to start the digital twin, which models the visitor's current intent, interests on this tour and opening profile. A tagging agent updates the twin after every question and answer; after the tour the visitor confirms the tags, the twin is anonymized and added to the library as a real visitor. Each visit: ask, recognize, retrieve, then the guide agent writes the answer using the digital twin, and the answer plays as voice and subtitles." /></figure>
+    </section>
+    <section class="work-block reveal">
+      <span class="work-label">Award</span>
+      <p>ECHOES was named NYU Shanghai's <strong>2026 Best Research Project in Computer Science, Data Science &amp; Engineering</strong>.</p>
+      <div class="media-grid" style="--cols:1;--ar:3 / 2">
+        <figure><img loading="lazy" src="assets/images/projects/Echoes/web/talk.jpg" alt="Bang Xiao presenting ECHOES in a lecture room at NYU Shanghai" /><figcaption>Presenting ECHOES at NYU Shanghai, November 2026.</figcaption></figure>
+      </div>
+    </section>
   </main>
 
   <div class="next">
@@ -168,7 +197,7 @@
             <li><a href="projects.html">Projects</a></li>
             <li><a href="publications.html">Publications</a></li>
             <li><a href="about.html">About</a></li>
-            <li><a href="mailto:bx2181@nyu.edu">Contact</a></li>
+            <li><a href="contact.html">Contact</a></li>
           </ul>
         </div>
         <div class="col social-col">

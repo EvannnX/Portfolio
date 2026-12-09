@@ -22,8 +22,8 @@ img, video { display: block; max-width: 100% }
 button { font: inherit; color: inherit }
 
 /* ---------- Header (Pulse) ---------- */
-.site-header { position: fixed; inset: 0 0 auto 0; height: var(--header-h); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; background: var(--glass); backdrop-filter: saturate(130%) blur(var(--header-blur)); box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset; transition: background .25s, box-shadow .25s, backdrop-filter .25s }
-.site-header.transparent { background: transparent; box-shadow: none; backdrop-filter: none }
+.site-header { position: fixed; inset: 0 0 auto 0; height: var(--header-h); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 24px; background: var(--glass); -webkit-backdrop-filter: saturate(130%) blur(var(--header-blur)); backdrop-filter: saturate(130%) blur(var(--header-blur)); box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset; transition: background .25s, box-shadow .25s, backdrop-filter .25s }
+.site-header.transparent { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none }
 .logo { display: inline-flex; align-items: center; text-decoration: none }
 .logo-img { height: 60px; width: auto; display: block }
 nav a { color: #fff; text-decoration: none; opacity: .92; font-weight: 800; letter-spacing: .12em; font-size: .78rem; margin: 0 12px; text-transform: uppercase }
@@ -215,6 +215,25 @@ a.pill:hover { background-size: 0 1px }
 .media-grid figure { margin: 0 }
 .media-grid img { width: 100%; aspect-ratio: var(--ar, 4 / 3); object-fit: cover; object-position: var(--pos, center); border-radius: 16px; border: 1px solid rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .02) }
 .media-grid figcaption { margin-top: 8px }
+/* ECHOES future work: persona library (teal) and digital twin (orange) */
+:root { --lib: #5fdcbf; --twin: #f6ad3c }
+.hl-lib { color: var(--lib) } .hl-twin { color: var(--twin) }
+.work-block h2 .hl-lib, .work-block h2 .hl-twin { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 600 }
+.tw-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin: 24px 0 40px }
+.tw-intro h3 { margin: 0 0 8px; font-size: 1.15rem; font-weight: 800 }
+.tw-intro p { margin: 0; color: var(--muted); line-height: 1.6 }
+.tw-intro strong { color: #fff }
+.twin-figure { margin: 0 }
+.twin-figure img { display: block; width: 100%; height: auto }
+@media (max-width: 900px) {
+  .tw-intro { grid-template-columns: 1fr; gap: 24px }
+}
+.media-grid figcaption strong { color: var(--text); font-weight: 700 }
+.mast-logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 28px 56px; width: fit-content; max-width: 100%; margin: 0 auto; padding: 28px 44px; background: #fff; border-radius: 4px }
+.mast-logos img { display: block; height: 56px; width: auto; max-width: 100% }
+.abstract strong, .work-block > p strong { color: #fff; font-weight: 700 }
+.work-block > p.work-sub { margin: 32px 0 12px; font-size: .9rem }
+.media-grid.diagram img { object-fit: contain; border: 0; background: transparent }
 @media (max-width: 900px) { .work { gap: 64px } .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 @media (max-width: 520px) { .media-grid:not(.keep) { grid-template-columns: 1fr } }
 /* hold the frame at the video's shape before it loads, whatever the poster's shape */
