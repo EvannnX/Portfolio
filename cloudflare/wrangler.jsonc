@@ -1,0 +1,10 @@
+{
+  // The site folder is passed by the deploy workflow with --assets.
+  "name": "portfolio",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/*.mp4", "/*.webm", "/*.mov", "/*.m4v", "/*.mp3", "/*.m4a", "/*.wav", "/*.ogg"]
+  }
+}

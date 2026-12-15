@@ -64,6 +64,12 @@ jobs:
           done
           exit $missing
 
+      # Static storage ignores Range requests, which Apple's players need; cloudflare/worker.mjs answers them.
+      - name: Prepare video range support
+        run: |
+          node --test cloudflare/test/*.test.mjs
+          node cloudflare/media-sizes.mjs "$SITE_DIR"
+
       - name: Deploy to Cloudflare Workers
         uses: cloudflare/wrangler-action@v3
         with:
@@ -71,7 +77,7 @@ jobs:
           accountId: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
           # Same version that deployed the site by hand on 2026-12-09.
           wranglerVersion: "4.172.1"
-          command: deploy --name portfolio --assets ${{ env.SITE_DIR }} --compatibility-date 2026-12-01
+          command: deploy --config cloudflare/wrangler.jsonc --assets ${{ env.SITE_DIR }}
 
       - name: Verify the live homepage
         run: |
