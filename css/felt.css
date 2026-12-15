@@ -6,8 +6,7 @@
 /* The brand purple is unreadable on the dark page, so the row sits on white. */
 /* Widths follow each file's aspect ratio (879:240 and 1065:240) so both logos come out the same height at any column width. */
 .felt-logos { display: flex; align-items: center; justify-content: space-evenly; max-width: 640px; margin: 0 auto; padding: 32px 0; background: #fff; border-radius: 4px }
-.felt-logos img { height: auto; width: 36.5% }
-.felt-logos img + img { width: 44.2% }
+.felt-logos img { height: auto; width: 44.2% }
 /* Looping demo between the first paragraph and the rest of the text. */
 .felt-demo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9 }
 /* Paragraphs two and three each sit beside a render, on the same two columns as the title block. */
@@ -67,7 +66,23 @@
 .felt-flow.felt-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 36px }
 .felt-pair h3 { margin-top: 0 }
 .felt-flow .felt-still { aspect-ratio: 16 / 9; margin-bottom: 18px }
+.felt-flow video.felt-still { display: block; width: 100%; object-fit: cover; border-radius: 12px; border: 1px solid rgba(255, 255, 255, .08); background: #000 }
 .felt-flow .felt-case { aspect-ratio: 18 / 11 }
 .felt-pair p { max-width: 60ch }
 .felt-figure { display: block; margin: 0 0 10px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; font-size: clamp(22px, 3.2vw, 40px) }
 @media (max-width: 900px) { .felt-flow.felt-pair { grid-template-columns: 1fr } }
+/* Appendix: drawings and renders, closed by default. Click a drawing to open it full size. */
+.felt-appendix { border-top: 1px solid rgba(255, 255, 255, .12) }
+.felt-appendix summary { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; cursor: pointer; list-style: none; letter-spacing: .38em; text-transform: uppercase; font-size: .78rem; font-weight: 800; color: rgba(232, 236, 239, .7) }
+.felt-appendix summary::-webkit-details-marker { display: none }
+.felt-appendix summary::after { content: "+"; font-size: 1.2rem; font-weight: 300; letter-spacing: 0 }
+.felt-appendix[open] summary::after { content: "−" }
+.felt-appendix summary:hover { color: #fff }
+.felt-appendix .media-grid { padding: 8px 0 24px }
+.felt-appendix .media-grid img { object-fit: contain; background: rgba(255, 255, 255, .03) }
+.felt-appendix figcaption { color: var(--muted); font-size: .95rem }
+.felt-appendix-sub { margin: 36px 0 6px; font-size: 1.1rem; font-weight: 800 }
+.felt-appendix-sub:first-of-type { margin-top: 12px }
+.felt-appendix-note { margin: 0 0 16px; max-width: 70ch; color: var(--muted) }
+.felt-appendix .media-grid { padding: 0 0 8px }
+.felt-appendix summary small { display: block; margin-top: 8px; letter-spacing: 0; text-transform: none; font-size: .95rem; font-weight: 400; color: var(--muted) }
