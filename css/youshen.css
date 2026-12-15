@@ -1,6 +1,23 @@
-/* Yóushén: the film's wide frame and the live 3D deity viewer. */
+/* Yóushén: the videos' progress line and the live 3D deity viewer. */
 
+/* The film is lit by candles: shade only the header strip and the fade into the page. */
+.hero-video::after { background: linear-gradient(to bottom, rgba(9, 11, 18, .35) 0, rgba(9, 11, 18, 0) 22%, rgba(9, 11, 18, 0) 80%, rgba(9, 11, 18, 1) 100%) }
+
+/* The film's own wide frame. */
 .work-block .video-frame.film video { aspect-ratio: 960 / 402 }
+.work-block .video-frame + .video-frame { margin-top: 14px }
+
+/* ---------- Progress line: unseen until the visitor moves over the video ---------- */
+[data-scrub] { position: relative }
+.scrub { -webkit-appearance: none; appearance: none; position: absolute; left: 24px; right: 24px; bottom: 10px; z-index: 2; width: calc(100% - 48px); height: 32px; margin: 0; background: transparent; cursor: pointer; opacity: 0; transition: opacity .35s; touch-action: none }
+.scrubbing .scrub, .scrub:focus-visible { opacity: 1 }
+.scrub::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, #fff var(--at, 0%), rgba(255, 255, 255, .3) var(--at, 0%)) }
+.scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; margin-top: -5px; border: 0; border-radius: 50%; background: #fff }
+.scrub::-moz-range-track { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .3) }
+.scrub::-moz-range-progress { height: 3px; border-radius: 2px; background: #fff }
+.scrub::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #fff }
+.scrub:focus-visible { outline: 1px solid rgba(255, 255, 255, .6); outline-offset: 2px; border-radius: 6px }
+@media (prefers-reduced-motion: reduce) { .scrub { transition: none } }
 
 /* ---------- 3D viewer: the figure on the page background ---------- */
 .viewer { position: relative; margin-top: 24px; height: min(76vh, 720px) }

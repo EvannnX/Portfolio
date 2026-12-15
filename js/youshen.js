@@ -30,8 +30,10 @@
     return scriptPromise;
   };
 
+  const select = (btn) => picks.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+
   const show = (btn) => {
-    picks.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    select(btn);
     nameEl.textContent = btn.dataset.en;
     roleEl.textContent = btn.dataset.role;
     viewer.classList.remove('ready');
@@ -64,7 +66,8 @@
     }).catch(() => { loadingEl.textContent = '3D viewer unavailable — open it on the live site.'; });
   };
 
-  picks.forEach((b) => b.addEventListener('click', () => { if (mv) show(b); }));
+  // A figure picked before the viewer is ready is the one it opens with.
+  picks.forEach((b) => b.addEventListener('click', () => (mv ? show(b) : select(b))));
 
   // Load the viewer (and its ~2–6 MB model) only when it is about to be seen.
   if ('IntersectionObserver' in window) {
