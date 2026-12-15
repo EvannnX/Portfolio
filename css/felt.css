@@ -60,3 +60,14 @@
 .felt-grid.is-on i { border-color: var(--line) }
 .felt-pipe video { display: block; width: 100%; aspect-ratio: 20 / 12; object-fit: cover; border-radius: 12px }
 @media (max-width: 900px) { .felt-pipe-top, .felt-pipe-bottom { grid-template-columns: 1fr; justify-items: start } .felt-pipe [data-stage] { width: 100% } .felt-pipe-top > .felt-arrow, .felt-pipe-bottom > .felt-arrow { transform: rotate(90deg); margin: 8px 0 8px 4px } }
+/* Replies in the AI's own shapes, and the two-column notes on where the idea comes from. */
+.felt-replies > p { color: inherit; max-width: 72ch }
+.felt-replies video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .08) }
+.felt-replies figcaption { color: var(--muted); font-size: .95rem }
+.felt-flow.felt-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 36px }
+.felt-pair h3 { margin-top: 0 }
+.felt-flow .felt-still { aspect-ratio: 16 / 9; margin-bottom: 18px }
+.felt-flow .felt-case { aspect-ratio: 18 / 11 }
+.felt-pair p { max-width: 60ch }
+.felt-figure { display: block; margin: 0 0 10px; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; font-size: clamp(22px, 3.2vw, 40px) }
+@media (max-width: 900px) { .felt-flow.felt-pair { grid-template-columns: 1fr } }
