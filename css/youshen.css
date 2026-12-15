@@ -1,4 +1,6 @@
-/* Yóushén: the live 3D deity viewer. */
+/* Yóushén: the film's wide frame and the live 3D deity viewer. */
+
+.work-block .video-frame.film video { aspect-ratio: 960 / 402 }
 
 /* ---------- 3D viewer: the figure on the page background ---------- */
 .viewer { position: relative; margin-top: 24px; height: min(76vh, 720px) }
