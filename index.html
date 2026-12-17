@@ -404,7 +404,7 @@
       z-index: 1
     }
 
-    .row .card:hover img {
+    .row .card:hover img:not(.venue-logo) {
       transform: scale(1.06);
       filter: saturate(1.05) brightness(1.02)
     }
@@ -426,6 +426,22 @@
     }
 
     /* Publication venue of a published project, top left of its card. */
+    .card img.venue-logo,
+    .row .card img.venue-logo {
+      position: absolute;
+      left: 16px;
+      top: 14px;
+      z-index: 2;
+      height: clamp(36px, 3.6vw, 52px);
+      width: auto;
+      inset: auto;
+      left: 16px;
+      top: 14px;
+      object-fit: contain;
+      border-radius: 0;
+      transform: none;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)) drop-shadow(0 2px 14px rgba(0, 0, 0, .5))
+    }
     .card .venue {
       position: absolute;
       left: 16px;
@@ -1013,7 +1029,7 @@
     <div class="pubs-inner">
       <ol class="entries">
         <li class="entry">
-          <div class="entry-meta">IUI 2027</div>
+          <div class="entry-meta">IUI 2027<img class="entry-venue" src="assets/images/venues/iui-2027.png" alt="" /></div>
           <div>
             <h3 class="entry-title"><a href="https://arxiv.org/abs/2611.19984" target="_blank" rel="noopener">VoiceGuard: An Audio-Native LLM–VLA Pipeline for Wheelchair-Mounted Assistive Manipulation</a></h3>
             <p class="entry-sub"><b>Bang Xiao</b>, Rodolfo Cossovich</p>
@@ -1025,7 +1041,7 @@
           </div>
         </li>
         <li class="entry">
-          <div class="entry-meta">UbiComp / ISWC 2026</div>
+          <div class="entry-meta">UbiComp / ISWC 2026<img class="entry-venue" src="assets/images/venues/ubicomp-iswc-2026.png" alt="" /></div>
           <div>
             <h3 class="entry-title"><a href="https://arxiv.org/abs/2610.34865" target="_blank" rel="noopener">ECHOES: An Adaptive LLM-Powered AR Glasses Docent for Evidence-Grounded Urban Heritage Interpretation</a></h3>
             <p class="entry-sub"><b>Bang Xiao</b>, Baosheng Jin, Jinhan Niu, Xingchen Zhang, Hua Shen</p>
@@ -1052,14 +1068,14 @@
       <div class="row row-2" style="--row-h: clamp(300px, 32vw, 680px)">
         <a href="Echoes.html" class="card" aria-label="ECHOES: AR Heritage Docent">
           <img src="assets/images/projects/Echoes/web/cover.jpg" alt="AR glasses overlaying a 1920s photograph and a caption on the Shanghai Chamber of Commerce Building on the Bund" style="object-position:center 60%;filter:brightness(.8)">
-          <span class="venue">UbiComp / ISWC 2026</span>
+          <img class="venue-logo" src="assets/images/venues/ubicomp-iswc-2026.png" alt="UbiComp / ISWC 2026">
           <div class="label"><span class="client">AR glasses docent</span>
             <h3>ECHOES: AR Heritage Docent</h3>
           </div>
         </a>
         <a href="VoiceGuard.html" class="card" aria-label="VoiceGuard">
           <img src="assets/images/projects/VoiceGuard/web/hero.jpg" alt="VoiceGuard arm grasping a mug" loading="lazy" style="object-position:center 40%">
-          <span class="venue">IUI 2027</span>
+          <img class="venue-logo" src="assets/images/venues/iui-2027.png" alt="IUI 2027">
           <div class="label"><span class="client">Assistive robotic arm</span>
             <h3>VoiceGuard</h3>
           </div>

@@ -16,3 +16,5 @@
 /* inside Pulse-style text columns, lists carry their own spacing */
 .stage .text .entries, .stage .text .entries li { margin: 0; padding-left: 0; list-style: none; line-height: inherit }
 .stage .text .entries .entry { padding: 26px 0 }
+/* Conference logo under the venue name in a publication row */
+.entry-venue { display: block; height: 54px; width: auto; max-width: 100%; margin-top: 10px }

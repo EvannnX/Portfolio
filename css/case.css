@@ -238,3 +238,6 @@ a.pill:hover { background-size: 0 1px }
 @media (max-width: 520px) { .media-grid:not(.keep) { grid-template-columns: 1fr } }
 /* hold the frame at the video's shape before it loads, whatever the poster's shape */
 .work-block .video-frame video { aspect-ratio: 16 / 9; object-fit: cover }
+/* Conference logo in the empty space under the facts */
+.mast-venue { display: block; height: clamp(90px, 9vw, 140px); width: auto; max-width: 100%; margin-top: 40px }
+@media (max-width: 900px) { .mast-venue { height: 72px; margin-top: 24px } }

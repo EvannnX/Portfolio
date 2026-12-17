@@ -220,7 +220,7 @@
       transform: scale(1.02)
     }
 
-    .card:hover img,
+    .card:hover img:not(.venue-logo),
     .card:hover video {
       transform: scale(1.06);
       filter: saturate(1.05) brightness(1.02)
@@ -253,6 +253,22 @@
     }
 
     /* Publication venue of a published project, top left of its card. */
+    .card img.venue-logo,
+    .row .card img.venue-logo {
+      position: absolute;
+      left: 16px;
+      top: 14px;
+      z-index: 2;
+      height: clamp(36px, 3.6vw, 52px);
+      width: auto;
+      inset: auto;
+      left: 16px;
+      top: 14px;
+      object-fit: contain;
+      border-radius: 0;
+      transform: none;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)) drop-shadow(0 2px 14px rgba(0, 0, 0, .5))
+    }
     .card .venue {
       position: absolute;
       left: 16px;
@@ -638,14 +654,14 @@
     <!-- 顺序即展示顺序；两张一行，左右各占一半 -->
     <a class="card" data-tags="hci research ux" href="Echoes.html">
       <img src="assets/images/projects/Echoes/web/cover.jpg" alt="AR glasses overlaying a 1920s photograph and a caption on the Shanghai Chamber of Commerce Building on the Bund" style="object-position:center 60%;filter:brightness(.8)">
-      <span class="venue">UbiComp / ISWC 2026</span>
+      <img class="venue-logo" src="assets/images/venues/ubicomp-iswc-2026.png" alt="UbiComp / ISWC 2026">
       <div class="meta"><span class="org">AR glasses docent</span>
         <h3>ECHOES: AR Heritage Docent</h3>
       </div>
     </a>
     <a class="card" data-tags="hci research proto" href="VoiceGuard.html">
       <img src="assets/images/projects/VoiceGuard/web/hero.jpg" alt="VoiceGuard arm grasping a mug" loading="lazy" style="object-position:center 40%">
-      <span class="venue">IUI 2027</span>
+      <img class="venue-logo" src="assets/images/venues/iui-2027.png" alt="IUI 2027">
       <div class="meta"><span class="org">Assistive robotic arm</span>
         <h3>VoiceGuard</h3>
       </div>
