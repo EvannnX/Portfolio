@@ -4,7 +4,7 @@
 
   // ---------- 3D viewer ----------
   // Models are served (with CORS) by the live Yóushén site.
-  const MODEL_BASE = 'https://evannnx.github.io/youshen/assets/temple-models/';
+  const MODEL_BASE = 'https://youshen.bangxiaohci.com/assets/temple-models/';
   const DEFAULT_ORBIT = '0deg 80deg auto';
   const MODEL_VIEWER_SRC = 'https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js';
 
