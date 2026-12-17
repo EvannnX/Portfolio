@@ -21,6 +21,7 @@
 @media (prefers-reduced-motion: reduce) { .scrub { transition: none } }
 
 /* ---------- Sound button ---------- */
+[data-sound] { position: relative }
 [data-sound] .scrub { right: 76px; width: calc(100% - 100px) }
 .sound { position: absolute; right: 16px; bottom: 6px; z-index: 3; width: 44px; height: 44px; padding: 11px; border: 0; border-radius: 50%; background: rgba(9, 11, 18, .45); color: #fff; cursor: pointer; transition: background .25s }
 .sound:hover { background: rgba(9, 11, 18, .75) }
@@ -41,3 +42,12 @@
 .deity-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 28px; margin-top: 28px }
 
 @media (max-width: 900px) { .viewer { height: 62vh } }
+
+/* ---------- Ways in: links to the live site, set as buttons so they are not missed ---------- */
+.try { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0 }
+.try a { text-transform: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1px solid rgba(255, 255, 255, .32); border-radius: 999px; color: var(--text); font-weight: 700; font-size: .92rem; letter-spacing: .01em; text-decoration: none; transition: background .25s, border-color .25s, color .25s }
+.try a:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .6) }
+.try a.try-main { background: #fff; border-color: #fff; color: #0b0e11 }
+.try a.try-main:hover { background: rgba(255, 255, 255, .85) }
+.try a:focus-visible { outline: 1px solid #fff; outline-offset: 3px }
+.work-block > p.try-after { justify-content: center; max-width: none; width: 100%; margin: 32px 0 0 }
