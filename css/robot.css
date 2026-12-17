@@ -1,0 +1,28 @@
+/* Interactive AI-Powered Robot page: the voice-to-motion pipeline.
+   Same look as the FeLT pipeline; js/robot-pipeline.js adds .is-on to each part in turn. */
+.bot-pipe { display: grid; gap: 28px }
+.bot-pipe-top { display: grid; grid-template-columns: minmax(0, .8fr) auto minmax(0, 1.1fr) auto minmax(0, 1.4fr); gap: 28px; align-items: start }
+.bot-pipe-bottom { display: grid; grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1fr); gap: 28px; align-items: center }
+.bot-pipe-top > .bot-arrow, .bot-pipe-bottom > .bot-arrow { align-self: center }
+.bot-arrow { width: 56px; height: 16px; fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .22; transition: opacity .5s ease }
+.bot-arrow.is-on { opacity: 1 }
+.bot-arrow.down { transform: rotate(90deg) }
+.bot-link { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 20px 0; color: var(--muted); font-size: .9rem }
+.bot-pipe [data-stage] { opacity: .32; transition: opacity .6s ease }
+.bot-pipe [data-stage].is-on { opacity: 1 }
+.bot-pipe h3 { margin: 0 0 18px; font-weight: 900; letter-spacing: -.01em; font-size: 1.15rem }
+.bot-note { margin: 18px 0 0; color: var(--muted); font-size: .9rem; line-height: 1.45 }
+.bot-voice { display: grid; justify-items: start; gap: 14px }
+.bot-voice svg { width: 44px; height: 44px; fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.bot-voice q { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 1.15rem }
+.bot-code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .8rem; line-height: 1.75; border-left: 1px solid var(--line); padding-left: 16px }
+.bot-code > div { opacity: 0; transform: translateX(-8px); transition: opacity .35s ease, transform .35s ease; white-space: pre-wrap }
+.bot-code > div.is-on { opacity: 1; transform: none }
+.bot-code span { display: inline-block; min-width: 8ch; color: var(--dim) }
+.bot-code em { font-style: normal; color: var(--dim) }
+.bot-pipe video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px }
+@media (max-width: 900px) {
+  .bot-pipe-top, .bot-pipe-bottom { grid-template-columns: 1fr; justify-items: start }
+  .bot-pipe [data-stage] { width: 100% }
+  .bot-pipe-top > .bot-arrow, .bot-pipe-bottom > .bot-arrow { transform: rotate(90deg); margin: 8px 0 8px 4px }
+}

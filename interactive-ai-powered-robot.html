@@ -6,12 +6,13 @@
   <link rel="canonical" href="https://bangxiaohci.com/interactive-ai-powered-robot.html" />
   <title>Interactive AI-Powered Robot — Bang Xiao</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="A plush robot with real-time voice interaction and expressive motion, built on ESP32 and the Qwen API." />
+  <meta name="description" content="A two-legged robot you talk to. It answers out loud and walks, turns and dances when asked, built on ESP32-S3, xiaozhi and Qwen." />
   <link rel="icon" type="image/png" href="assets/images/general/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;800;900&family=Playfair+Display:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/case.css" />
+  <link rel="stylesheet" href="css/robot.css" />
 </head>
 
 <body>
@@ -26,7 +27,7 @@
   </header>
 
   <section class="hero-video" aria-label="Interactive AI-Powered Robot">
-    <video autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/interactive-ai-powered-robot/ima-bot-blue.jpg"><source src="assets/images/projects/interactive-ai-powered-robot/ai-robot-2025-08-16.mp4" type="video/mp4" /></video>
+    <video autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/interactive-ai-powered-robot/robot-poster.jpg"><source src="assets/images/projects/interactive-ai-powered-robot/ai-robot-2025-08-16.mp4" type="video/mp4" /></video>
   </section>
 
   <section class="section pad-top mast" aria-label="Overview">
@@ -38,22 +39,106 @@
           <dl>
             <dt>Created by</dt><dd>Bang Xiao</dd>
             <dt>Context</dt><dd>Interactive Media Arts, NYU Shanghai</dd>
-            <dt>Built with</dt><dd>ESP32, Qwen API, servos, 3D-printed parts</dd>
+            <dt>Built with</dt><dd>ESP32-S3, xiaozhi, Qwen, four servos, 3D-printed body</dd>
             <dt>Code</dt><dd><a href="https://github.com/EvannnX/JARVIS" target="_blank" rel="noopener">github.com/EvannnX/JARVIS ↗</a></dd>
+            <dt>Thanks to</dt><dd>The open-source <a href="https://github.com/78/xiaozhi-esp32" target="_blank" rel="noopener">xiaozhi-esp32 ↗</a> project</dd>
           </dl>
         </div>
       </div>
       <div class="col abstract">
-        <p>The Interactive AI Robot is a plush toy with real-time voice interaction and basic motion. Most talking toys play pre-recorded lines; this one listens, answers in unscripted speech, and gestures while it talks. An ESP32 microcontroller handles the audio and calls the Qwen API to generate speech, and servo motors sync gestures (nod, wave, head turn) with what it says. The mechanical design builds on the open-source OTTO Robot platform.</p>
+        <p>A small robot you can talk to. Ask it a question and it answers out loud, while two eyes look back at you from the screen on its face and the words it heard appear beneath them. Ask it to move and it walks, turns, jumps or dances. It keeps listening the whole time, so you can tell it to stop halfway.</p>
+        <p>The body is 3D printed and builds on the open-source Otto robot. Its voice comes from the xiaozhi platform and the Qwen language model, which also decides how the robot should move.</p>
       </div>
     </div>
   </section>
 
   <main class="work" aria-label="The work">
     <section class="work-block reveal">
+      <span class="work-label">Demo</span>
+      <div class="video-frame"><video controls playsinline preload="none" poster="assets/images/projects/interactive-ai-powered-robot/robot-demo.jpg"><source src="assets/images/projects/interactive-ai-powered-robot/robot-demo.mp4" type="video/mp4" /></video></div>
+    </section>
+
+    <section class="work-block reveal">
+      <span class="work-label">Assembled</span>
       <div class="media-grid" style="--cols:2;--ar:1 / 1">
-        <figure><img loading="lazy" src="assets/images/projects/interactive-ai-powered-robot/ima-bot-blue.jpg" alt="The robot, blue render" /></figure>
-        <figure><img loading="lazy" src="assets/images/projects/interactive-ai-powered-robot/ima-bot-white.jpg" alt="The robot, white render" /></figure>
+        <figure><img loading="lazy" src="assets/images/projects/interactive-ai-powered-robot/assembled-front.jpg?v=3" alt="Render of the assembled robot from the front: purple body with the screen showing two eyes, IMA letters on top, white legs and purple feet" /></figure>
+        <figure><img loading="lazy" src="assets/images/projects/interactive-ai-powered-robot/assembled-back.jpg?v=3" alt="Render of the assembled robot from behind, with the blue foot servos showing through the legs" /></figure>
+      </div>
+    </section>
+
+    <section class="work-block reveal">
+      <span class="work-label">Exploded view</span>
+      <div class="media-grid" style="--cols:2;--ar:14 / 19">
+        <figure><img loading="lazy" src="assets/images/projects/interactive-ai-powered-robot/exploded-front.jpg?v=3" alt="Exploded render of the robot from the front: IMA letters and head at the top, the main board lifted out of the body, the screen pulled out in front of its window, a hip servo above each leg and a foot servo above each foot" /></figure>
+        <figure><img loading="lazy" src="assets/images/projects/interactive-ai-powered-robot/exploded-back.jpg" alt="The same exploded robot from behind, showing the main board with its ESP32-S3 module, USB-C port and servo headers" /></figure>
+      </div>
+    </section>
+
+    <section class="work-block reveal">
+      <span class="work-label">From voice to motion</span>
+      <div class="bot-pipe" data-bot-pipeline>
+        <div class="bot-pipe-top">
+          <div data-stage>
+            <h3>Voice</h3>
+            <div class="bot-voice">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="4" width="12" height="24" rx="6"/><path d="M12 22a12 12 0 0 0 24 0M24 34v8M16 42h16"/></svg>
+              <q>Can you move forward?</q>
+            </div>
+            <p class="bot-note">The ESP32-S3 streams it as 16 kHz Opus audio</p>
+          </div>
+          <svg class="bot-arrow" data-arrow viewBox="0 0 56 16" aria-hidden="true"><path d="M0 8h53M46 2l7 6-7 6"/></svg>
+          <div data-stage>
+            <h3>xiaozhi server</h3>
+            <div class="bot-code">
+              <div><span>stt</span>"Can you move forward?"</div>
+              <div><span>llm</span>Qwen</div>
+              <div><span>tool</span>OttoController</div>
+              <div><span>tts</span>spoken reply</div>
+            </div>
+            <p class="bot-note">What it heard and its reply both appear on its screen</p>
+          </div>
+          <svg class="bot-arrow" data-arrow viewBox="0 0 56 16" aria-hidden="true"><path d="M0 8h53M46 2l7 6-7 6"/></svg>
+          <div data-stage>
+            <h3>Command sent back</h3>
+            <div class="bot-code">
+              <div>{ "type": "iot", "commands": [{</div>
+              <div>&nbsp;&nbsp;"name": "OttoController",</div>
+              <div>&nbsp;&nbsp;"method": "AIControl",</div>
+              <div>&nbsp;&nbsp;"parameters": {</div>
+              <div>&nbsp;&nbsp;&nbsp;&nbsp;"action_type": 1, <em>walk</em></div>
+              <div>&nbsp;&nbsp;&nbsp;&nbsp;"steps": 4,</div>
+              <div>&nbsp;&nbsp;&nbsp;&nbsp;"speed": 1000, <em>500 to 3000, lower is faster</em></div>
+              <div>&nbsp;&nbsp;&nbsp;&nbsp;"direction": 1 <em>forward</em></div>
+              <div>}}]}</div>
+            </div>
+            <p class="bot-note">One of 13 leg movements, from walk and turn to moonwalk and jump</p>
+          </div>
+        </div>
+        <div class="bot-link"><svg class="bot-arrow down" data-arrow viewBox="0 0 56 16" aria-hidden="true"><path d="M0 8h53M46 2l7 6-7 6"/></svg><span>Back on the ESP32-S3</span></div>
+        <div class="bot-pipe-bottom">
+          <div data-stage>
+            <h3>Action queue</h3>
+            <div class="bot-code">
+              <div><span>queue</span>up to 10 actions</div>
+              <div><span>run</span>background task, keeps listening</div>
+              <div><span>"stop"</span>suspend: clear queue, return home</div>
+              <div><span>servos</span>left leg, right leg, left foot, right foot</div>
+            </div>
+          </div>
+          <svg class="bot-arrow" data-arrow viewBox="0 0 56 16" aria-hidden="true"><path d="M0 8h53M46 2l7 6-7 6"/></svg>
+          <div data-stage>
+            <h3>Walk</h3>
+            <video muted playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/interactive-ai-powered-robot/robot-walk-poster.jpg" aria-label="The robot walking forward on a carpet"><source src="assets/images/projects/interactive-ai-powered-robot/ai-robot.hero.mp4" type="video/mp4" /></video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="work-block reveal">
+      <span class="work-label">Printed parts</span>
+      <div class="media-grid" style="--cols:2;--ar:16 / 10">
+        <figure><img loading="lazy" src="assets/images/projects/interactive-ai-powered-robot/parts-render.jpg?v=2" alt="Render of the printed parts: the body box, the head, two white legs and two feet" /></figure>
+        <figure><img loading="lazy" src="assets/images/projects/interactive-ai-powered-robot/parts-top-render.jpg?v=2" alt="The same printed parts seen from above, laid out as on the print plate" /></figure>
       </div>
     </section>
   </main>
@@ -88,6 +173,7 @@
   </footer>
 
   <script src="js/case.js"></script>
+  <script src="js/robot-pipeline.js" defer></script>
 </body>
 
 </html>
