@@ -1,0 +1,9 @@
+/* VEX High Stakes page. Built on felt.css (3D frame, flow, rows, appendix); only what that file lacks is here. */
+.vex-film video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .08); background: #000 }
+.vex-caption { margin: 14px 0 0; color: var(--muted); font-size: .95rem; max-width: 70ch }
+/* Drawing sheets are A3 landscape on white; keep them whole instead of cropping. */
+.felt-appendix .media-grid[style*="420"] img { object-fit: contain; background: #fff }
+/* "Across the season": the other events, kept short below the main story. */
+.vex-season-intro { margin: 0 0 18px }
+.vex-season figcaption strong { display: block; font-weight: 800 }
+.vex-season figcaption span { display: block; margin-top: 4px; color: var(--muted); font-size: .95rem; max-width: 52ch }

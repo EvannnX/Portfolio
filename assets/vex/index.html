@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<title>NYUSH VEX High Stakes robot, 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Same look as the FeLT viewer (assets/felt/index.html). */
+:root { --bg: #0b0e11; --fg: #eceef0; --muted: #868b92; --line: rgba(236, 238, 240, 0.16); --violet: #8b5cf6;
+  --font: Inter, -apple-system, "Segoe UI", sans-serif; color-scheme: dark; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); overflow: hidden; }
+#stage { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+#stage:active { cursor: grabbing; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+#status { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; letter-spacing: .04em; pointer-events: none; text-align: center; padding-inline: 24px; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 0 max(16px, env(safe-area-inset-left, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+#bar > * { pointer-events: auto; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.modes { display: flex; gap: 22px; }
+.modes button { padding: 4px 0; font-size: 13px; letter-spacing: .04em; color: var(--muted); border-bottom: 1px solid transparent; white-space: nowrap; }
+.modes button:hover { color: var(--fg); }
+.modes button[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--fg); }
+.row { display: flex; align-items: center; justify-content: center; gap: 12px; width: min(420px, 100%); min-height: 36px; }
+.row > input[type="range"] { flex: 1; min-width: 0; }
+.chips { flex-wrap: wrap; width: min(640px, 100%); gap: 8px; }
+.chips button { font-size: 12px; letter-spacing: .03em; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); background: var(--bg); }
+.chips button:hover { color: var(--fg); border-color: var(--fg); }
+.chips button[aria-pressed="true"] { color: #fff; border-color: var(--violet); background: #2a1d4a; }
+#info { position: fixed; top: 18px; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--muted); padding-inline: 24px; pointer-events: none; min-height: 1.4em; }
+#info strong { color: var(--fg); font-weight: 700; margin-right: .6em; }
+input[type="range"] { -webkit-appearance: none; appearance: none; height: 24px; background: transparent; cursor: pointer; margin: 0; }
+input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--muted); }
+input[type="range"]::-moz-range-track { height: 1px; background: var(--muted); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--fg); margin-top: -6px; }
+input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: var(--fg); }
+</style>
+
+<div id="stage" aria-label="3D model of the NYU Shanghai VEX High Stakes robot. Drag to rotate, click then scroll to zoom"></div>
+<div id="status">Loading model</div>
+<div id="info" aria-live="polite"></div>
+
+<div id="bar" hidden>
+  <div class="row" id="row-explode" hidden>
+    <input type="range" id="spread" min="0" max="1" step="0.001" value="1" aria-label="Explode distance">
+  </div>
+  <div class="row chips" id="row-parts" hidden role="group" aria-label="Subsystems"></div>
+  <div class="modes" role="group" aria-label="View mode">
+    <button data-mode="assembled" aria-pressed="true">Assembled</button>
+    <button data-mode="exploded" aria-pressed="false">Exploded</button>
+    <button data-mode="subsystems" aria-pressed="false">Subsystems</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+<script>
+(() => {
+  'use strict';
+  // Subsystems as exported in robot.glb (one node each). Offsets are the exploded layout in metres,
+  // in glTF axes: +x towards the back of the robot, +y up, +z towards its right side.
+  const PARTS = [
+    { id: 'front_intake', name: 'Front intake', note: 'Five flex wheels pull rings in under the NYU Shanghai bumper.', offset: [-0.24, -0.02, 0] },
+    { id: 'conveyor', name: 'Hook conveyor', note: 'Two motors drive a hook belt that lifts rings to the top.', offset: [0.12, 0.12, 0] },
+    { id: 'lift_arm', name: 'Lift arm', note: 'Two motors swing the arm 150° to score rings on the wall stakes.', offset: [-0.05, 0.2, 0] },
+    { id: 'mogo_clamp', name: 'Goal clamp', note: 'Two pneumatic cylinders clamp a mobile goal under the rear of the robot.', offset: [0.24, -0.02, 0] },
+    { id: 'pneumatic_0704', name: 'Side arms', note: 'Two pneumatic arms, one 25 mm cylinder each.', offset: [-0.16, 0.12, 0] },
+    { id: 'drivetrain', name: 'Drivetrain', note: 'Eight motors on two gear rows drive four 2.75 in omni wheels at 36 : 38.', offset: [0, -0.1, 0] },
+  ];
+  const VIOLET = 0x7c3aed, GHOST = 0x9aa3ad, GHOST_OPACITY = 0.18, GHOST_LAYER = 1;
+  const CHASSIS_CENTRE = [-0.04, 0.259, 0.276], CHASSIS_RADIUS = 0.33;   // glTF metres: 399 x 400 x 363 mm frame
+  const FOV = 28, TWEEN_RATE = 5.5, ZOOM_MIN = 0.4, ZOOM_MAX = 2.4, IDLE_SPIN = 0.12;
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage'), status = $('status'), bar = $('bar'), info = $('info');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const view = { theta: -2.35, phi: 1.12, zoom: 1, thetaTo: -2.35, phiTo: 1.12, zoomTo: 1, fit: 1 };
+  const state = { mode: 'assembled', e: 0, eTarget: 0, spread: 1, pick: null, lastInput: 0 };
+  const xray = {};
+  let renderer, scene, camera, centre, radius, groups = {}, dirty = true, isOnScreen = true;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+  const fail = (msg) => { status.hidden = false; status.textContent = msg; };
+
+  function makeEnvironment() {
+    const room = new THREE.Scene();
+    room.add(new THREE.Mesh(new THREE.SphereGeometry(10, 24, 12), new THREE.MeshBasicMaterial({ color: 0x33373d, side: THREE.BackSide })));
+    const panel = (w, h, pos, v) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v * 1.04), side: THREE.DoubleSide })); m.position.set(...pos); m.lookAt(0, 0, 0); room.add(m); };
+    panel(8, 5, [0, 8, 2], 3.2); panel(4, 6, [7, 2, 4], 2.2); panel(4, 6, [-7, 2, -3], 1.8); panel(6, 3, [0, 1, -8], 1.4); panel(10, 10, [0, -8, 0], 0.25);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const tex = pmrem.fromScene(room, 0.03).texture; pmrem.dispose();
+    return tex;
+  }
+
+  function prepareMaterials(root) {
+    const glow = new THREE.MeshStandardMaterial({ color: VIOLET, roughness: 0.45, metalness: 0.1, emissive: 0x3b1380, emissiveIntensity: 0.6 });
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      o.userData.own = o.material;
+      o.userData.ghost = o.material; o.userData.glow = glow;
+      if (o.material) { o.material.side = THREE.DoubleSide; }
+    });
+  }
+
+  function paint() {
+    for (const [id, g] of Object.entries(groups)) {
+      const mode = state.mode !== 'subsystems' ? 'own' : (state.pick === null ? 'own' : (state.pick === id ? 'glow' : 'ghost'));
+      g.traverse((o) => { if (o.isMesh) { o.material = o.userData[mode]; o.layers.set(mode === 'ghost' ? GHOST_LAYER : 0); } });
+    }
+    const part = PARTS.find((p) => p.id === state.pick);
+    info.innerHTML = state.mode === 'subsystems' && part ? `<strong>${part.name}</strong>${part.note}` : (state.mode === 'subsystems' ? 'Pick a subsystem' : '');
+    fitToFreeSpace();
+  }
+
+  function buildScene(gltf) {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.setClearColor(0x0b0e11, 1);
+    stage.appendChild(renderer.domElement);
+    scene = new THREE.Scene();
+    scene.environment = makeEnvironment();
+    const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(-2, 3, 2); key.layers.enableAll(); scene.add(key);
+    const sky = new THREE.HemisphereLight(0xdfe6ee, 0x15171a, 0.5); sky.layers.enableAll(); scene.add(sky);
+    // X-ray pass: lay down the nearest ghost depth, then shade only that surface, so the ghosted parts
+    // read as one clean translucent shell instead of every hidden face stacking up.
+    xray.depth = new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    xray.shell = new THREE.MeshStandardMaterial({ color: GHOST, roughness: 0.6, metalness: 0, transparent: true, opacity: GHOST_OPACITY, depthWrite: false, side: THREE.DoubleSide });
+    const root = gltf.scene;
+    scene.add(root);
+    for (const p of PARTS) {
+      const g = root.getObjectByName(p.id);
+      if (g) { groups[p.id] = g; g.userData.home = g.position.clone(); }
+    }
+    const frame = root.getObjectByName('frame'); if (frame) groups.frame = frame;
+    prepareMaterials(root);
+    // Frame on the chassis: the two long rear rods would pull a bounding-box centre off the robot.
+    centre = new THREE.Vector3(...CHASSIS_CENTRE);
+    radius = CHASSIS_RADIUS;
+    camera = new THREE.PerspectiveCamera(FOV, 1, 0.01, 50);
+  }
+
+  function applyExplode() {
+    const k = easeInOut(clamp(state.e, 0, 1));
+    for (const p of PARTS) {
+      const g = groups[p.id]; if (!g) continue;
+      g.position.set(g.userData.home.x + p.offset[0] * k, g.userData.home.y + p.offset[1] * k, g.userData.home.z + p.offset[2] * k);
+    }
+  }
+
+  function placeCamera() {
+    const dist = (radius / Math.sin((FOV * Math.PI) / 360)) * 0.92 * view.fit * view.zoom * (1 + 0.45 * easeInOut(clamp(state.e, 0, 1)));
+    const t = centre;
+    camera.position.set(t.x + dist * Math.sin(view.phi) * Math.cos(view.theta), t.y + dist * Math.cos(view.phi), t.z + dist * Math.sin(view.phi) * Math.sin(view.theta));
+    camera.lookAt(t);
+  }
+
+  function draw() {
+    const isXray = state.mode === 'subsystems' && state.pick !== null;
+    camera.layers.set(0);
+    if (!isXray) { renderer.render(scene, camera); return; }
+    renderer.autoClear = false; renderer.clear();
+    renderer.render(scene, camera);
+    camera.layers.set(GHOST_LAYER);
+    scene.overrideMaterial = xray.depth; renderer.render(scene, camera);
+    scene.overrideMaterial = xray.shell; renderer.render(scene, camera);
+    scene.overrideMaterial = null; renderer.autoClear = true;
+  }
+
+  // Keep the model in the space between the caption at the top and the controls at the bottom.
+  function fitToFreeSpace() {
+    if (!renderer) return;
+    const w = stage.clientWidth || innerWidth, h = stage.clientHeight || innerHeight;
+    const top = info.textContent ? info.getBoundingClientRect().bottom + 8 : 0;
+    const bottom = bar.hidden ? h : Math.min(h, bar.getBoundingClientRect().top + 12);
+    const free = Math.max(h * 0.5, bottom - top);
+    view.fit = h / free;
+    camera.setViewOffset(w, h, 0, h / 2 - (top + bottom) / 2, w, h);
+    dirty = true;
+  }
+
+  function resize() {
+    if (!renderer) return;
+    const w = stage.clientWidth || innerWidth, h = stage.clientHeight || innerHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); fitToFreeSpace();
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!isOnScreen) { requestAnimationFrame(frame); return; }
+    const f = 1 - Math.exp(-TWEEN_RATE * dt);
+    if (!reduceMotion && now - state.lastInput > 2500 && !pointers.size) view.thetaTo += IDLE_SPIN * dt;
+    for (const [a, b] of [['theta', 'thetaTo'], ['phi', 'phiTo'], ['zoom', 'zoomTo']]) {
+      if (Math.abs(view[b] - view[a]) > 1e-5) { view[a] += (view[b] - view[a]) * f; dirty = true; }
+    }
+    if (Math.abs(state.eTarget - state.e) > 1e-4) { state.e += (state.eTarget - state.e) * f; dirty = true; }
+    if (dirty) { applyExplode(); placeCamera(); draw(); dirty = false; }
+    requestAnimationFrame(frame);
+  }
+
+  function setMode(mode, fromHash) {
+    if (!['assembled', 'exploded', 'subsystems'].includes(mode)) mode = 'assembled';
+    state.mode = mode;
+    for (const b of document.querySelectorAll('.modes button')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+    $('row-explode').hidden = mode !== 'exploded';
+    $('row-parts').hidden = mode !== 'subsystems';
+    state.eTarget = mode === 'exploded' ? state.spread : 0;
+    if (mode === 'subsystems' && state.pick === null) pick(PARTS[0].id); else paint();
+    if (!fromHash) { try { history.replaceState(null, '', '#' + mode); } catch (e) { } }
+  }
+
+  function pick(id) {
+    state.pick = id;
+    for (const b of $('row-parts').children) b.setAttribute('aria-pressed', String(b.dataset.part === id));
+    paint();
+  }
+
+  for (const p of PARTS) {
+    const b = document.createElement('button'); b.textContent = p.name; b.dataset.part = p.id; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => pick(p.id));
+    $('row-parts').appendChild(b);
+  }
+  for (const b of document.querySelectorAll('.modes button')) b.addEventListener('click', () => setMode(b.dataset.mode));
+  $('spread').addEventListener('input', (ev) => { state.spread = Number(ev.target.value); state.eTarget = state.spread; });
+  addEventListener('hashchange', () => setMode(location.hash.slice(1), true));
+
+  const pointers = new Map(); let pinch = 0;
+  const touched = () => { state.lastInput = performance.now(); };
+  stage.addEventListener('pointerdown', (ev) => { touched(); stage.setPointerCapture(ev.pointerId); pointers.set(ev.pointerId, [ev.clientX, ev.clientY]); pinch = 0; });
+  stage.addEventListener('pointermove', (ev) => {
+    const prev = pointers.get(ev.pointerId); if (!prev) return;
+    touched(); pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (pointers.size === 1) {
+      view.thetaTo += (ev.clientX - prev[0]) * 0.006;
+      view.phiTo = clamp(view.phiTo - (ev.clientY - prev[1]) * 0.005, 0.2, Math.PI / 2 + 0.3);
+    } else if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch) view.zoomTo = clamp(view.zoomTo * (pinch / d), ZOOM_MIN, ZOOM_MAX);
+      pinch = d;
+    }
+  });
+  const release = (ev) => { pointers.delete(ev.pointerId); pinch = 0; };
+  stage.addEventListener('pointerup', release); stage.addEventListener('pointercancel', release);
+  // The page scrolls past this frame, so the wheel only zooms after the model has been clicked.
+  let wheelZoom = false;
+  stage.addEventListener('pointerdown', () => { wheelZoom = true; });
+  stage.addEventListener('pointerleave', () => { wheelZoom = false; });
+  stage.addEventListener('wheel', (ev) => { if (!wheelZoom && !ev.ctrlKey) return; ev.preventDefault(); touched(); view.zoomTo = clamp(view.zoomTo * Math.exp(ev.deltaY * 0.0012), ZOOM_MIN, ZOOM_MAX); }, { passive: false });
+  if ('IntersectionObserver' in window) new IntersectionObserver((e) => { isOnScreen = e[0].isIntersecting; }).observe(stage);
+
+  if (typeof THREE === 'undefined' || !THREE.GLTFLoader) { fail('The 3D library did not load. Check the connection and reload'); return; }
+  const loader = new THREE.GLTFLoader();
+  const draco = new THREE.DRACOLoader(); draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
+  loader.setDRACOLoader(draco);
+  loader.load('robot.glb', (gltf) => {
+    buildScene(gltf);
+    status.hidden = true; bar.hidden = false;
+    setMode(location.hash.slice(1) || 'assembled', true);
+    resize(); addEventListener('resize', resize);
+    requestAnimationFrame(frame);
+  }, (ev) => { if (ev.total) status.textContent = `Loading model ${Math.round((ev.loaded / ev.total) * 100)}%`; },
+  (err) => { console.error(err); fail('The model failed to load. Please reload the page'); });
+})();
+</script>
