@@ -6,7 +6,7 @@
   <link rel="canonical" href="https://bangxiaohci.com/VoiceGuard.html" />
   <title>VoiceGuard — Bang Xiao</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="VoiceGuard is a wheelchair-mounted robotic arm for people with limited upper-limb mobility, driven by everyday speech and checked by a local safety layer. IUI 2027." />
+  <meta name="description" content="VoiceGuard is a robotic arm on a wheelchair that people control with everyday speech. IUI 2027." />
   <link rel="icon" type="image/png" href="assets/images/general/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,8 +46,8 @@
         <img class="mast-venue" src="assets/images/venues/iui-2027.png" alt="IUI 2027" />
       </div>
       <div class="col abstract">
-        <p>People with limited upper-limb mobility often cannot pick up a cup, a phone or their medication, even when it sits right beside the wheelchair. Wheelchair-mounted robotic arms can help, but today's options are hard to use. A commercial arm costs <strong>USD 35,000 to 40,000</strong>. Joystick control with mode switching turns lifting one cup into <strong>a long chain of moves, rotations and corrections</strong>. Fixed motion paths cover only a few preset cases, so <strong>they fail when the cup is somewhere new</strong>. Voice control has its own problem: in a study of 14 people with cervical spinal cord injury, <strong>93% showed voice changes</strong>, and their real commands were short and fragmented.</p>
-        <p>We present VoiceGuard, a wheelchair-mounted arm built on the open-source SO-101 that users direct by <strong>saying what they want in everyday language</strong>. An audio-native language model turns the request into a structured task. A local safety layer <strong>checks that task before anything moves</strong> and asks the user to clarify when the request is unclear. A vision-language-action policy (SmolVLA, fine-tuned on our own demonstrations) then carries it out, using camera images to find the object instead of a fixed path. Stop and pause run locally on a separate path, so the user can <strong>halt the arm at any moment</strong>.</p>
+        <p>People with limited upper-limb mobility often cannot pick up a cup or a phone that sits right beside their wheelchair. A robotic arm on the wheelchair can help. The arms sold today are expensive and hard to use. Lifting one cup with a joystick takes <strong>a long chain of moves and corrections</strong>. Arms that follow fixed paths <strong>fail when the cup is somewhere new</strong>. Voice control is difficult too. In one study almost every participant with a cervical spinal cord injury <strong>had changes in their voice</strong>. Their commands were short and fragmented.</p>
+        <p>VoiceGuard is a wheelchair-mounted arm that people control by <strong>saying what they want in everyday language</strong>. A language model listens to the request and turns it into a task. A safety layer <strong>checks the task before anything moves</strong>. It asks the user to clarify when the request is unclear. A vision-language-action policy then finds the object with cameras and carries out the task. The user can <strong>stop the arm at any moment</strong>.</p>
       </div>
     </div>
   </section>
@@ -154,7 +154,7 @@
     </section>
     <section class="work-block reveal">
       <span class="work-label">Prototype</span>
-      <p>The first version mounted the arm on the armrest. In use <strong>it could bump the person in the chair</strong>, and there was no good place for the third-person camera the policy needs to see the whole scene. <strong>Moving the arm to a tray</strong> gave the user more clearance and gave that camera a stable mount above the workspace, which also made data collection steadier.</p>
+      <p>We first mounted the arm on the armrest. <strong>It could bump the person in the chair</strong> and there was no good place for the camera that watches the whole scene. We then <strong>moved the arm to a tray</strong>. The user has more room and the camera has a stable mount above the workspace. Collecting data also became steadier.</p>
       <p class="work-sub">Version 1, armrest-mounted</p>
       <div class="media-grid" style="--cols:3;--ar:3 / 4">
         <figure><img loading="lazy" src="assets/images/projects/VoiceGuard/web/v1-1.jpg" alt="Armrest-mounted prototype, front" /></figure>
@@ -173,7 +173,7 @@
     </section>
     <section class="work-block reveal">
       <span class="work-label">Training</span>
-      <p>We fine-tuned SmolVLA on demonstrations collected across different object positions and workspace setups, <strong>at least an hour per everyday object</strong>, recorded with the agent camera and the arm camera. Training ran on NYU Torch. The policy works best with a stable camera view, a familiar background and similar object positions. It is still <strong>sensitive to changes in background, lighting and camera viewpoint</strong>.</p>
+      <p>We fine-tuned SmolVLA on our own demonstrations. We recorded <strong>at least an hour for each everyday object</strong> and changed the object positions and the workspace between recordings. Training ran on NYU Torch. The policy works best when the camera is stable and the background is familiar. It is still <strong>sensitive to changes in background, lighting and camera viewpoint</strong>.</p>
       <div class="media-grid" style="--cols:3">
         <figure><img loading="lazy" src="assets/images/projects/VoiceGuard/web/train-1.jpg" alt="Recording a demonstration by steering the arm with a leader arm" /><figcaption>Recording demonstrations</figcaption></figure>
         <figure><img loading="lazy" src="assets/images/projects/VoiceGuard/web/train-3.jpg" alt="Agent camera view of the arm and a bottle on a desk" /><figcaption>Agent camera view</figcaption></figure>
@@ -182,13 +182,13 @@
     </section>
     <section class="work-block reveal">
       <span class="work-label">Exhibition</span>
-      <p>In November 2026, VoiceGuard was shown to the public at Shanghai University of Medicine and Health Sciences. Visitors took the user's seat beside the arm and asked it for help in their own words. Moving from our lab to the exhibition hall changed the background, lighting and table layout, and <strong>the lab-trained policy became unreliable there</strong>. During the exhibition <strong>a team member operated the arm out of view</strong> while visitors spoke to it freely, a Wizard of Oz setup.</p>
+      <p>In November 2026 we showed VoiceGuard to the public at Shanghai University of Medicine and Health Sciences. Visitors sat beside the arm and asked it for help in their own words. The background, lighting and table were different from our lab and <strong>the policy became unreliable there</strong>. We ran the exhibition as a Wizard of Oz setup. <strong>A team member operated the arm out of view</strong> while visitors spoke to it freely.</p>
       <div class="media-grid" style="--cols:3">
         <figure><img loading="lazy" src="assets/images/projects/VoiceGuard/web/ex-wall.jpg" alt="VoiceGuard on display at Shanghai University of Medicine and Health Sciences" /></figure>
         <figure><img loading="lazy" src="assets/images/projects/VoiceGuard/web/ex-1.jpg" alt="A visitor in the user's seat speaking to the arm" /></figure>
         <figure><img loading="lazy" src="assets/images/projects/VoiceGuard/web/ex-2.jpg" alt="Visitors watching the arm respond" /></figure>
       </div>
-      <p class="work-sub">We also presented the work at the IMA Show at NYU Shanghai, where some visitors sat at the station and steered the arm themselves through <strong>a handheld leader arm</strong>.</p>
+      <p class="work-sub">We also presented the work at the IMA Show at NYU Shanghai. Some visitors sat at the station and moved the arm themselves with <strong>a handheld leader arm</strong>.</p>
       <div class="media-grid" style="--cols:3;--ar:16 / 9">
         <figure><img loading="lazy" src="assets/images/projects/VoiceGuard/web/ima-together.jpg" alt="A visitor reacting to the arm while another steers it from the station at the IMA Show" /></figure>
         <figure><img loading="lazy" src="assets/images/projects/VoiceGuard/web/ima-armraised.jpg" alt="The arm raised beside the wheelchair at the IMA Show" /></figure>
