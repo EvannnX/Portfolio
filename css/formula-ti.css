@@ -3,3 +3,6 @@
 .work-block { scroll-margin-top: calc(var(--header-h) + 24px) }
 .credits > p { margin: 0 0 10px; font-size: .92rem }
 .credits a { color: var(--text); text-underline-offset: 3px }
+.award-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px; margin-top: 40px }
+.award-logos img { height: 28px; width: auto }
+.award-logos img + img { height: 34px }
