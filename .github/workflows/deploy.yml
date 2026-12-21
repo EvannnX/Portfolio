@@ -24,6 +24,14 @@ jobs:
         with:
           lfs: true
 
+      # The racing game lives in its own repository and is served at /f1-game/.
+      - uses: actions/checkout@v4
+        with:
+          repository: EvannnX/F1-GAME
+          ref: main
+          path: f1-game-source
+          sparse-checkout: pages-build212
+
       - name: Check Cloudflare secret
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE }}
@@ -44,6 +52,13 @@ jobs:
                 --max-size="$MAX_ASSET_SIZE" "$dir" "$SITE_DIR"/
             fi
           done
+          rsync -r --exclude='.DS_Store' --exclude='DEPLOY-NGINX.txt' f1-game-source/pages-build212/ "$SITE_DIR/f1-game/"
+          cp cloudflare/_headers "$SITE_DIR"/
+          test -s "$SITE_DIR/f1-game/index.html"
+          if find "$SITE_DIR/f1-game" -type f -size +"$MAX_ASSET_SIZE" | grep .; then
+            echo 'A game file is too large for Cloudflare.' >&2
+            exit 1
+          fi
           test -s "$SITE_DIR/index.html"
           if find "$SITE_DIR" -type f -iname '*.mp4' -size -1024c \
             -exec grep -Ilx 'version https://git-lfs.github.com/spec/v1' {} + | grep .; then

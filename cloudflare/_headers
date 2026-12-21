@@ -1,0 +1,5 @@
+# The game's models and sounds: keep for a day, so the next visit starts at once.
+/f1-game/assets/*
+  Cache-Control: public, max-age=86400
+/f1-game/audio/*
+  Cache-Control: public, max-age=86400
