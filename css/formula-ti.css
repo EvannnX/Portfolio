@@ -1,0 +1,5 @@
+/* Formula TI: the film's own wide frame and the model credits. */
+.work-block .video-frame.wide-film video { aspect-ratio: 1920 / 804 }
+.work-block { scroll-margin-top: calc(var(--header-h) + 24px) }
+.credits > p { margin: 0 0 10px; font-size: .92rem }
+.credits a { color: var(--text); text-underline-offset: 3px }
