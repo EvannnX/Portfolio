@@ -9,7 +9,7 @@
 .work-block .video-frame + .video-frame { margin-top: 14px }
 
 /* ---------- Progress line: unseen until the visitor moves over the video ---------- */
-[data-scrub] { position: relative }
+[data-scrub], [data-play] { position: relative }
 .scrub { -webkit-appearance: none; appearance: none; position: absolute; left: 24px; right: 24px; bottom: 10px; z-index: 2; width: calc(100% - 48px); height: 32px; margin: 0; background: transparent; cursor: pointer; opacity: 0; transition: opacity .35s; touch-action: none }
 .scrubbing .scrub, .scrub:focus-visible { opacity: 1 }
 .scrub::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, #fff var(--at, 0%), rgba(255, 255, 255, .3) var(--at, 0%)) }
@@ -20,15 +20,21 @@
 .scrub:focus-visible { outline: 1px solid rgba(255, 255, 255, .6); outline-offset: 2px; border-radius: 6px }
 @media (prefers-reduced-motion: reduce) { .scrub { transition: none } }
 
-/* ---------- Sound button ---------- */
+/* ---------- Pause and sound buttons ---------- */
 [data-sound] { position: relative }
-[data-sound] .scrub { right: 76px; width: calc(100% - 100px) }
-.sound { position: absolute; right: 16px; bottom: 6px; z-index: 3; width: 44px; height: 44px; padding: 11px; border: 0; border-radius: 50%; background: rgba(9, 11, 18, .45); color: #fff; cursor: pointer; transition: background .25s }
-.sound:hover { background: rgba(9, 11, 18, .75) }
-.sound:focus-visible { outline: 1px solid #fff; outline-offset: 2px }
-.sound svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
-.sound .on, .sound.playing .off { display: none }
+[data-play] .scrub { left: 76px; width: calc(100% - 100px) }
+[data-play][data-sound] .scrub { right: 76px; width: calc(100% - 152px) }
+.play, .sound { position: absolute; bottom: 6px; z-index: 3; width: 44px; height: 44px; padding: 11px; border: 0; border-radius: 50%; background: rgba(9, 11, 18, .45); color: #fff; cursor: pointer; transition: background .25s }
+.play { left: 16px }
+.sound { right: 16px }
+.play:hover, .sound:hover { background: rgba(9, 11, 18, .75) }
+.play:focus-visible, .sound:focus-visible { outline: 1px solid #fff; outline-offset: 2px }
+.play svg, .sound svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
+.sound .on, .sound.playing .off, .play .go, .held .play .pause { display: none }
+.held .play .go { display: inline }
 .sound.playing .on { display: inline }
+
+[data-play] video { cursor: pointer }
 
 /* ---------- 3D viewer: the figure on the page background ---------- */
 .viewer { position: relative; margin-top: 24px; height: min(76vh, 720px) }

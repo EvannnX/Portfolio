@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;800;900&family=Playfair+Display:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/case.css" />
-  <link rel="stylesheet" href="css/youshen.css?v=20261217-try" />
+  <link rel="stylesheet" href="css/youshen.css?v=20261222-pause" />
   <link rel="stylesheet" href="css/formula-ti.css?v=2" />
 </head>
 
@@ -62,7 +62,7 @@
   <main class="work" aria-label="The work">
     <section class="work-block reveal" id="film">
       <span class="work-label">Film</span>
-      <div class="video-frame wide-film" data-scrub data-sound><video autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/Formula-TI/web/film-music.jpg" aria-label="The film with music: a race at the Shanghai International Circuit, from the starting grid to the finish"><source src="assets/images/projects/Formula-TI/web/film-music.mp4" type="video/mp4" /></video></div>
+      <div class="video-frame wide-film" data-play data-scrub data-sound><video muted loop playsinline webkit-playsinline preload="none" poster="assets/images/projects/Formula-TI/web/film-music.jpg" aria-label="The film with music: a race at the Shanghai International Circuit, from the starting grid to the finish"><source src="assets/images/projects/Formula-TI/web/film-music.mp4" type="video/mp4" /></video></div>
       <div class="media-grid" style="--cols:2;--ar:1920 / 804">
         <figure><img loading="lazy" src="assets/images/projects/Formula-TI/web/still-circuit.jpg" alt="The main grandstand and paddock of the Shanghai circuit from the air" /></figure>
         <figure><img loading="lazy" src="assets/images/projects/Formula-TI/web/still-lights.jpg" alt="Five red lights above the grid" /></figure>
@@ -74,7 +74,7 @@
     </section>
     <section class="work-block reveal" id="game">
       <span class="work-label">Game</span>
-      <div class="video-frame" data-scrub><video autoplay muted loop playsinline webkit-playsinline preload="metadata" poster="assets/images/projects/Formula-TI/web/play.jpg" aria-label="Recorded play: Shanghai from behind the car and from the cockpit, then Marina Bay and Spa"><source src="assets/images/projects/Formula-TI/web/play.mp4" type="video/mp4" /></video></div>
+      <div class="video-frame" data-play data-scrub><video muted loop playsinline webkit-playsinline preload="none" poster="assets/images/projects/Formula-TI/web/play.jpg" aria-label="Recorded play: Shanghai from behind the car and from the cockpit, then Marina Bay and Spa"><source src="assets/images/projects/Formula-TI/web/play.mp4" type="video/mp4" /></video></div>
       <div class="media-grid" style="--cols:2;--ar:16 / 9">
         <figure><img loading="lazy" src="assets/images/projects/Formula-TI/web/game-tracks.jpg" alt="Choosing a circuit" /></figure>
         <figure><img loading="lazy" src="assets/images/projects/Formula-TI/web/game-garage.jpg" alt="Choosing a car in the garage" /></figure>
@@ -122,6 +122,7 @@
   </footer>
 
   <script src="js/case.js"></script>
+  <script src="js/playback.js"></script>
   <script src="js/scrub.js"></script>
   <script src="js/sound.js"></script>
 </body>

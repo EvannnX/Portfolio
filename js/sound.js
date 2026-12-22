@@ -22,6 +22,7 @@
       const isOn = video.muted;
       setSound(isOn);
       if (!isOn) return;
+      box.classList.remove('held'); // asking for sound also ends a pause
       video.currentTime = 0;
       video.play().catch((error) => { console.warn('Sound could not start', error); setSound(false); });
     });
