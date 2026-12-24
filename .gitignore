@@ -13,3 +13,11 @@ IMG_9733*.jpeg
 porfolio最终版_副本/
 .claude/
 .wrangler/
+
+# Blender files and render output
+/*.blend
+/*.blend1
+/colab_render/
+/renders/
+/modified_parts/
+/figma-cover-fix/
