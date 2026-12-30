@@ -21,8 +21,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;800;900&family=Playfair+Display:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/case.css" />
+  <link rel="stylesheet" href="css/youshen.css?v=20261222-pause" />
+  <link rel="stylesheet" href="css/formula-ti.css?v=2" />
   <link rel="stylesheet" href="css/felt.css?v=20261215d" />
-  <link rel="stylesheet" href="css/vex.css?v=20261225" />
+  <link rel="stylesheet" href="css/vex.css?v=20261230" />
 </head>
 
 <body>
@@ -61,6 +63,11 @@
   </section>
 
   <main class="work" aria-label="The work">
+    <section class="work-block reveal" id="film">
+      <span class="work-label">Film</span>
+      <div class="video-frame wide-film" data-play data-scrub data-sound><video muted loop playsinline webkit-playsinline preload="none" poster="assets/images/projects/2026-2027-VEX-Override/web/teaser.jpg" aria-label="The film with music: close-ups of the Override robot, then the robot stacking pins and cups on the field"><source src="assets/images/projects/2026-2027-VEX-Override/web/teaser.mp4" type="video/mp4" /></video></div>
+    </section>
+
     <section class="work-block reveal">
       <iframe class="felt-frame" src="assets/override/index.html?v=6" title="Interactive 3D model of the Override robot" loading="lazy" allowfullscreen></iframe>
       <p class="vex-caption">Drag to turn the robot. Choose a part below it to see how it moves.</p>
@@ -131,6 +138,9 @@
   </footer>
 
   <script src="js/case.js"></script>
+  <script src="js/playback.js"></script>
+  <script src="js/scrub.js"></script>
+  <script src="js/sound.js"></script>
 </body>
 
 </html>
