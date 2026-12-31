@@ -194,6 +194,6 @@ function start(stage) {
   requestAnimationFrame((ms) => { last = ms; loop(ms); });
 }
 
-load("model.bin?v=6", (share) => { bar.firstElementChild.style.transform = `scaleX(${share})`; })
+load("model.bin?v=7", (share) => { bar.firstElementChild.style.transform = `scaleX(${share})`; })
   .then((robot) => { start(new Stage(canvas, robot)); bar.classList.add("done"); })
   .catch((e) => { console.error(e); bar.classList.add("failed"); });
