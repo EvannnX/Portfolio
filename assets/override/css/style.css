@@ -10,7 +10,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 #load { position: fixed; left: 50%; top: 50%; width: 160px; height: 2px; margin-left: -80px; background: rgba(255, 255, 255, .1); transition: opacity .5s; }
 #load i { display: block; height: 100%; width: 100%; background: var(--text); transform: scaleX(0); transform-origin: left; }
-#load.done { opacity: 0; pointer-events: none; }
+#load.done { display: none; }
 #load.failed i { background: #ff5a4f; }
 
 .desk { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 16px calc(22px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 14px; pointer-events: none; }
